@@ -9,6 +9,7 @@ import (
 	"syscall"
 	"time"
 
+	_ "github.com/Geazyz/geazy-backend/docs"
 	"github.com/Geazyz/geazy-backend/internal/clients/google"
 	"github.com/Geazyz/geazy-backend/internal/clients/groq"
 	"github.com/Geazyz/geazy-backend/internal/config"
