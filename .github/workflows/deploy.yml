@@ -1,0 +1,69 @@
+name: Backend CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+      - staging
+  pull_request:
+    branches:
+      - main
+      - staging
+
+jobs:
+  test:
+    name: Run Unit Tests
+    runs-on: self-hosted
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Run Backend Unit Tests
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE":/app \
+            -v go-mod-cache:/go/pkg/mod \
+            -w /app \
+            golang:alpine \
+            go test -v ./internal/modules/auth/...
+
+  deploy:
+    name: Deploy to Staging VM
+    needs: test
+    if: github.event_name == 'push'
+    runs-on: self-hosted
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Sync Backend to Deployment Directory
+        run: |
+          DEPLOY_DIR="/home/dev/geazy/geazy-backend"
+          mkdir -p "$DEPLOY_DIR"
+          rsync -av \
+            --exclude='.env' \
+            --exclude='.env.local' \
+            --exclude='data/datasets/*.csv' \
+            --exclude='data/datasets/*.json' \
+            "$GITHUB_WORKSPACE/" "$DEPLOY_DIR/"
+
+      - name: Build and Restart Backend Service
+        run: |
+          cd /home/dev/geazy/geazy-backend
+          docker compose --env-file .env up -d --build backend
+
+      - name: Health Check Verification
+        run: |
+          echo "Verifying backend health on staging VM..."
+          for i in $(seq 1 15); do
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8080/health || true)
+            if [ "$STATUS" = "200" ]; then
+              echo "Backend health check passed with HTTP 200 OK on attempt $i."
+              exit 0
+            fi
+            echo "Attempt $i: HTTP $STATUS, retrying in 2 seconds..."
+            sleep 2
+          done
+          echo "Health check failed."
+          docker logs --tail 50 geazy-backend-backend-1
+          exit 1
