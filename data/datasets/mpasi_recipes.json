@@ -1,0 +1,1170 @@
+[
+  {
+    "recipe_id": "mpasi_001",
+    "title": "Bubur Hati Ayam Bayam Santan",
+    "min_age_months": 6,
+    "max_age_months": 8,
+    "texture": "puree_saring",
+    "meal_type": "utama",
+    "banned_under_12m": false,
+    "tags": [
+      "tinggi_zat_besi",
+      "tinggi_protein_hewani",
+      "padat_energi"
+    ],
+    "ingredients": [
+      {
+        "ingredient_key": "nasi_tim",
+        "tkpi_food_id": "AP0002",
+        "display_name": "Nasi tim",
+        "amount_urt": "4",
+        "urt_unit": "sdm",
+        "grams": 60.0
+      },
+      {
+        "ingredient_key": "hati_ayam",
+        "tkpi_food_id": "FR0007",
+        "display_name": "Hati ayam",
+        "amount_urt": "1",
+        "urt_unit": "potong",
+        "grams": 30.0
+      },
+      {
+        "ingredient_key": "bayam",
+        "tkpi_food_id": "DR0008",
+        "display_name": "Bayam segar",
+        "amount_urt": "2",
+        "urt_unit": "sdm",
+        "grams": 20.0
+      },
+      {
+        "ingredient_key": "santan",
+        "tkpi_food_id": "KP0003",
+        "display_name": "Santan",
+        "amount_urt": "2",
+        "urt_unit": "sdm",
+        "grams": 30.0
+      }
+    ],
+    "base_steps": [
+      "Rebus hati ayam hingga matang sempurna lalu cincang halus.",
+      "Masak nasi tim bersama santan, masukkan hati ayam dan daun bayam.",
+      "Masak hingga bayam layu, lalu saring atau blender sesuai tekstur usia 6-8 bulan."
+    ],
+    "base_nutrients": {
+      "energy_kcal": 190.5,
+      "protein_g": 10.44,
+      "animal_protein_g": 8.22,
+      "fat_g": 8.15,
+      "carbs_g": 18.94,
+      "iron_mg": 5.71,
+      "zinc_mg": 0.44,
+      "calcium_mg": 77.9,
+      "vitamin_a_mcg": 2013.5,
+      "vitamin_c_mg": 8.8
+    }
+  },
+  {
+    "recipe_id": "mpasi_002",
+    "title": "Bubur Telur Ayam Wortel Mentega",
+    "min_age_months": 6,
+    "max_age_months": 8,
+    "texture": "puree_saring",
+    "meal_type": "utama",
+    "banned_under_12m": false,
+    "tags": [
+      "tinggi_protein_hewani",
+      "padat_energi",
+      "tinggi_vitamin_a"
+    ],
+    "ingredients": [
+      {
+        "ingredient_key": "nasi_tim",
+        "tkpi_food_id": "AP0002",
+        "display_name": "Nasi tim",
+        "amount_urt": "4",
+        "urt_unit": "sdm",
+        "grams": 60.0
+      },
+      {
+        "ingredient_key": "telur_ayam",
+        "tkpi_food_id": "HR0002",
+        "display_name": "Telur ayam",
+        "amount_urt": "1",
+        "urt_unit": "butir",
+        "grams": 55.0
+      },
+      {
+        "ingredient_key": "wortel",
+        "tkpi_food_id": "DR0166",
+        "display_name": "Wortel parut",
+        "amount_urt": "2",
+        "urt_unit": "sdm",
+        "grams": 20.0
+      },
+      {
+        "ingredient_key": "mentega",
+        "tkpi_food_id": "KP0002",
+        "display_name": "Mentega",
+        "amount_urt": "1",
+        "urt_unit": "sdt",
+        "grams": 5.0
+      }
+    ],
+    "base_steps": [
+      "Lelehkan mentega, tumis wortel parut sebentar hingga harum.",
+      "Tambahkan air dan nasi tim, lalu masukkan telur kocok sambil diaduk hingga matang.",
+      "Haluskan dan saring hingga bertekstur bubur kental lembut."
+    ],
+    "base_nutrients": {
+      "energy_kcal": 202.0,
+      "protein_g": 8.49,
+      "animal_protein_g": 6.82,
+      "fat_g": 10.38,
+      "carbs_g": 17.64,
+      "iron_mg": 2.15,
+      "zinc_mg": 0.87,
+      "calcium_mg": 58.85,
+      "vitamin_a_mcg": 382.7,
+      "vitamin_c_mg": 3.6
+    }
+  },
+  {
+    "recipe_id": "mpasi_003",
+    "title": "Bubur Ikan Kembung Labu Kuning",
+    "min_age_months": 6,
+    "max_age_months": 8,
+    "texture": "puree_saring",
+    "meal_type": "utama",
+    "banned_under_12m": false,
+    "tags": [
+      "tinggi_protein_hewani",
+      "tinggi_kalsium",
+      "omega3"
+    ],
+    "ingredients": [
+      {
+        "ingredient_key": "nasi_tim",
+        "tkpi_food_id": "AP0002",
+        "display_name": "Nasi tim",
+        "amount_urt": "4",
+        "urt_unit": "sdm",
+        "grams": 60.0
+      },
+      {
+        "ingredient_key": "ikan_kembung",
+        "tkpi_food_id": "GR0050",
+        "display_name": "Daging ikan kembung",
+        "amount_urt": "1",
+        "urt_unit": "potong",
+        "grams": 40.0
+      },
+      {
+        "ingredient_key": "labu_kuning",
+        "tkpi_food_id": "DR0124",
+        "display_name": "Labu kuning",
+        "amount_urt": "2",
+        "urt_unit": "sdm",
+        "grams": 30.0
+      },
+      {
+        "ingredient_key": "minyak_kelapa",
+        "tkpi_food_id": "KP0032",
+        "display_name": "Minyak kelapa",
+        "amount_urt": "1",
+        "urt_unit": "sdt",
+        "grams": 5.0
+      }
+    ],
+    "base_steps": [
+      "Kukus ikan kembung dan labu kuning hingga empuk, pastikan duri ikan dibersihkan total.",
+      "Campurkan nasi tim, daging ikan, labu kuning, dan minyak kelapa.",
+      "Haluskan dan saring sesuai tekstur bayi 6-8 bulan."
+    ],
+    "base_nutrients": {
+      "energy_kcal": 180.85,
+      "protein_g": 10.14,
+      "animal_protein_g": 8.4,
+      "fat_g": 6.44,
+      "carbs_g": 18.2,
+      "iron_mg": 0.54,
+      "zinc_mg": 0.64,
+      "calcium_mg": 69.7,
+      "vitamin_a_mcg": 84.3,
+      "vitamin_c_mg": 15.6
+    }
+  },
+  {
+    "recipe_id": "mpasi_004",
+    "title": "Puree Kentang Daging Ayam & Tahu",
+    "min_age_months": 6,
+    "max_age_months": 8,
+    "texture": "puree_saring",
+    "meal_type": "utama",
+    "banned_under_12m": false,
+    "tags": [
+      "tinggi_protein_hewani",
+      "tinggi_zinc"
+    ],
+    "ingredients": [
+      {
+        "ingredient_key": "kentang",
+        "tkpi_food_id": "BR0013",
+        "display_name": "Kentang",
+        "amount_urt": "1",
+        "urt_unit": "buah",
+        "grams": 80.0
+      },
+      {
+        "ingredient_key": "daging_ayam",
+        "tkpi_food_id": "FR0005",
+        "display_name": "Daging ayam cincang",
+        "amount_urt": "2",
+        "urt_unit": "sdm",
+        "grams": 30.0
+      },
+      {
+        "ingredient_key": "tahu",
+        "tkpi_food_id": "CP0061",
+        "display_name": "Tahu putih",
+        "amount_urt": "1/2",
+        "urt_unit": "potong",
+        "grams": 25.0
+      },
+      {
+        "ingredient_key": "minyak_kelapa",
+        "tkpi_food_id": "KP0032",
+        "display_name": "Minyak kelapa",
+        "amount_urt": "1",
+        "urt_unit": "sdt",
+        "grams": 5.0
+      }
+    ],
+    "base_steps": [
+      "Rebus daging ayam dan tahu hingga matang.",
+      "Kukus kentang hingga empuk.",
+      "Haluskan semua bahan bersama minyak kelapa dan sedikit air kaldu hingga lembut."
+    ],
+    "base_nutrients": {
+      "energy_kcal": 214.5,
+      "protein_g": 9.87,
+      "animal_protein_g": 5.46,
+      "fat_g": 13.84,
+      "carbs_g": 9.8,
+      "iron_mg": 1.86,
+      "zinc_mg": 0.62,
+      "calcium_mg": 69.55,
+      "vitamin_a_mcg": 0.0,
+      "vitamin_c_mg": 18.4
+    }
+  },
+  {
+    "recipe_id": "mpasi_005",
+    "title": "Puree Alpukat Pisang Santan",
+    "min_age_months": 6,
+    "max_age_months": 11,
+    "texture": "puree_saring",
+    "meal_type": "snack",
+    "banned_under_12m": false,
+    "tags": [
+      "padat_energi",
+      "lemak_sehat"
+    ],
+    "ingredients": [
+      {
+        "ingredient_key": "alpukat",
+        "tkpi_food_id": "ER0001",
+        "display_name": "Alpukat matang",
+        "amount_urt": "3",
+        "urt_unit": "sdm",
+        "grams": 45.0
+      },
+      {
+        "ingredient_key": "pisang",
+        "tkpi_food_id": "ER0074",
+        "display_name": "Pisang ambon",
+        "amount_urt": "1/2",
+        "urt_unit": "buah",
+        "grams": 40.0
+      },
+      {
+        "ingredient_key": "santan",
+        "tkpi_food_id": "KP0003",
+        "display_name": "Santan matang",
+        "amount_urt": "1",
+        "urt_unit": "sdm",
+        "grams": 15.0
+      }
+    ],
+    "base_steps": [
+      "Kerok daging alpukat dan pisang ambon yang matang.",
+      "Lumatkan dengan garpu atau saringan, campur dengan santan matang."
+    ],
+    "base_nutrients": {
+      "energy_kcal": 99.75,
+      "protein_g": 1.11,
+      "animal_protein_g": 0.0,
+      "fat_g": 4.75,
+      "carbs_g": 14.33,
+      "iron_mg": 0.5,
+      "zinc_mg": 0.32,
+      "calcium_mg": 16.25,
+      "vitamin_a_mcg": 3.35,
+      "vitamin_c_mg": 9.75
+    }
+  },
+  {
+    "recipe_id": "mpasi_006",
+    "title": "Nasi Tim Daging Sapi Wortel & Keju",
+    "min_age_months": 9,
+    "max_age_months": 11,
+    "texture": "cincang_halus",
+    "meal_type": "utama",
+    "banned_under_12m": false,
+    "tags": [
+      "tinggi_zat_besi",
+      "tinggi_zinc",
+      "tinggi_protein_hewani",
+      "padat_energi"
+    ],
+    "ingredients": [
+      {
+        "ingredient_key": "nasi_tim",
+        "tkpi_food_id": "AP0002",
+        "display_name": "Nasi tim",
+        "amount_urt": "5",
+        "urt_unit": "sdm",
+        "grams": 75.0
+      },
+      {
+        "ingredient_key": "daging_sapi",
+        "tkpi_food_id": "FR0025",
+        "display_name": "Daging sapi cincang",
+        "amount_urt": "2",
+        "urt_unit": "sdm",
+        "grams": 35.0
+      },
+      {
+        "ingredient_key": "wortel",
+        "tkpi_food_id": "DR0166",
+        "display_name": "Wortel cincang halus",
+        "amount_urt": "2",
+        "urt_unit": "sdm",
+        "grams": 20.0
+      },
+      {
+        "ingredient_key": "keju",
+        "tkpi_food_id": "JP0003",
+        "display_name": "Keju parut",
+        "amount_urt": "1",
+        "urt_unit": "sdm",
+        "grams": 10.0
+      },
+      {
+        "ingredient_key": "mentega",
+        "tkpi_food_id": "KP0002",
+        "display_name": "Mentega",
+        "amount_urt": "1",
+        "urt_unit": "sdt",
+        "grams": 5.0
+      }
+    ],
+    "base_steps": [
+      "Tumis daging sapi cincang dan wortel dengan mentega hingga daging berubah warna.",
+      "Tambahkan air dan masak hingga daging empuk.",
+      "Campurkan ke nasi tim hangat dan taburi keju parut."
+    ],
+    "base_nutrients": {
+      "energy_kcal": 228.8,
+      "protein_g": 10.96,
+      "animal_protein_g": 8.93,
+      "fat_g": 10.03,
+      "carbs_g": 22.46,
+      "iron_mg": 1.41,
+      "zinc_mg": 2.09,
+      "calcium_mg": 93.55,
+      "vitamin_a_mcg": 220.8,
+      "vitamin_c_mg": 3.7
+    }
+  },
+  {
+    "recipe_id": "mpasi_007",
+    "title": "Tim Telur Puyuh Daun Kelor Tempe",
+    "min_age_months": 9,
+    "max_age_months": 11,
+    "texture": "cincang_halus",
+    "meal_type": "utama",
+    "banned_under_12m": false,
+    "tags": [
+      "tinggi_zat_besi",
+      "tinggi_protein_hewani",
+      "tinggi_kalsium"
+    ],
+    "ingredients": [
+      {
+        "ingredient_key": "nasi_tim",
+        "tkpi_food_id": "AP0002",
+        "display_name": "Nasi tim",
+        "amount_urt": "5",
+        "urt_unit": "sdm",
+        "grams": 75.0
+      },
+      {
+        "ingredient_key": "telur_puyuh",
+        "tkpi_food_id": "HR0011",
+        "display_name": "Telur puyuh",
+        "amount_urt": "3",
+        "urt_unit": "butir",
+        "grams": 30.0
+      },
+      {
+        "ingredient_key": "tempe",
+        "tkpi_food_id": "CP0077",
+        "display_name": "Tempe cincang",
+        "amount_urt": "1",
+        "urt_unit": "potong",
+        "grams": 25.0
+      },
+      {
+        "ingredient_key": "daun_kelor",
+        "tkpi_food_id": "DR0038",
+        "display_name": "Daun kelor",
+        "amount_urt": "2",
+        "urt_unit": "sdm",
+        "grams": 20.0
+      },
+      {
+        "ingredient_key": "minyak_kelapa",
+        "tkpi_food_id": "KP0032",
+        "display_name": "Minyak kelapa",
+        "amount_urt": "1",
+        "urt_unit": "sdt",
+        "grams": 5.0
+      }
+    ],
+    "base_steps": [
+      "Rebus telur puyuh hingga matang lalu cincang kasar.",
+      "Kukus atau tumis tempe cincang dan daun kelor bersama minyak kelapa.",
+      "Sajikan bersama nasi tim lembek."
+    ],
+    "base_nutrients": {
+      "energy_kcal": 242.7,
+      "protein_g": 11.21,
+      "animal_protein_g": 3.21,
+      "fat_g": 9.8,
+      "carbs_g": 26.16,
+      "iron_mg": 3.55,
+      "zinc_mg": 1.09,
+      "calcium_mg": 250.15,
+      "vitamin_a_mcg": 427.4,
+      "vitamin_c_mg": 4.4
+    }
+  },
+  {
+    "recipe_id": "mpasi_008",
+    "title": "Tim Ikan Patin Tomat Tahu",
+    "min_age_months": 9,
+    "max_age_months": 11,
+    "texture": "cincang_halus",
+    "meal_type": "utama",
+    "banned_under_12m": false,
+    "tags": [
+      "tinggi_protein_hewani",
+      "padat_energi"
+    ],
+    "ingredients": [
+      {
+        "ingredient_key": "nasi_tim",
+        "tkpi_food_id": "AP0002",
+        "display_name": "Nasi tim",
+        "amount_urt": "5",
+        "urt_unit": "sdm",
+        "grams": 75.0
+      },
+      {
+        "ingredient_key": "ikan_patin",
+        "tkpi_food_id": "GR0053",
+        "display_name": "Fillet ikan patin",
+        "amount_urt": "1",
+        "urt_unit": "potong",
+        "grams": 40.0
+      },
+      {
+        "ingredient_key": "tahu",
+        "tkpi_food_id": "CP0061",
+        "display_name": "Tahu putih",
+        "amount_urt": "1/2",
+        "urt_unit": "potong",
+        "grams": 25.0
+      },
+      {
+        "ingredient_key": "tomat",
+        "tkpi_food_id": "DR0161",
+        "display_name": "Tomat merah",
+        "amount_urt": "2",
+        "urt_unit": "sdm",
+        "grams": 25.0
+      },
+      {
+        "ingredient_key": "minyak_kelapa",
+        "tkpi_food_id": "KP0032",
+        "display_name": "Minyak kelapa",
+        "amount_urt": "1",
+        "urt_unit": "sdt",
+        "grams": 5.0
+      }
+    ],
+    "base_steps": [
+      "Kukus ikan patin tanpa duri bersama tahu dan potongan tomat.",
+      "Suwir atau cincang halus ikan dan hancurkan tahu dengan garpu.",
+      "Aduk bersama nasi tim hangat dan minyak kelapa."
+    ],
+    "base_nutrients": {
+      "energy_kcal": 221.3,
+      "protein_g": 11.65,
+      "animal_protein_g": 6.8,
+      "fat_g": 9.24,
+      "carbs_g": 21.32,
+      "iron_mg": 1.94,
+      "zinc_mg": 0.87,
+      "calcium_mg": 72.4,
+      "vitamin_a_mcg": 13.25,
+      "vitamin_c_mg": 8.9
+    }
+  },
+  {
+    "recipe_id": "mpasi_009",
+    "title": "Nasi Tim Hati Ayam Buncis",
+    "min_age_months": 9,
+    "max_age_months": 11,
+    "texture": "cincang_halus",
+    "meal_type": "utama",
+    "banned_under_12m": false,
+    "tags": [
+      "tinggi_zat_besi",
+      "tinggi_protein_hewani"
+    ],
+    "ingredients": [
+      {
+        "ingredient_key": "nasi_tim",
+        "tkpi_food_id": "AP0002",
+        "display_name": "Nasi tim",
+        "amount_urt": "5",
+        "urt_unit": "sdm",
+        "grams": 75.0
+      },
+      {
+        "ingredient_key": "hati_ayam",
+        "tkpi_food_id": "FR0007",
+        "display_name": "Hati ayam",
+        "amount_urt": "1",
+        "urt_unit": "potong",
+        "grams": 30.0
+      },
+      {
+        "ingredient_key": "buncis",
+        "tkpi_food_id": "DR0013",
+        "display_name": "Buncis iris tipis",
+        "amount_urt": "2",
+        "urt_unit": "sdm",
+        "grams": 20.0
+      },
+      {
+        "ingredient_key": "mentega",
+        "tkpi_food_id": "KP0002",
+        "display_name": "Mentega",
+        "amount_urt": "1",
+        "urt_unit": "sdt",
+        "grams": 5.0
+      }
+    ],
+    "base_steps": [
+      "Rebus hati ayam hingga matang sempurna lalu cincang halus.",
+      "Tumis hati ayam dan buncis iris dengan mentega hingga empuk.",
+      "Campurkan ke dalam nasi tim hangat."
+    ],
+    "base_nutrients": {
+      "energy_kcal": 213.6,
+      "protein_g": 10.53,
+      "animal_protein_g": 8.22,
+      "fat_g": 9.27,
+      "carbs_g": 21.49,
+      "iron_mg": 5.24,
+      "zinc_mg": 0.38,
+      "calcium_mg": 58.6,
+      "vitamin_a_mcg": 2021.2,
+      "vitamin_c_mg": 2.2
+    }
+  },
+  {
+    "recipe_id": "mpasi_010",
+    "title": "Bubur Kacang Hijau Santan",
+    "min_age_months": 9,
+    "max_age_months": 23,
+    "texture": "cincang_halus",
+    "meal_type": "snack",
+    "banned_under_12m": false,
+    "tags": [
+      "tinggi_zat_besi",
+      "padat_energi"
+    ],
+    "ingredients": [
+      {
+        "ingredient_key": "kacang_hijau",
+        "tkpi_food_id": "CR0061",
+        "display_name": "Kacang hijau",
+        "amount_urt": "2",
+        "urt_unit": "sdm",
+        "grams": 30.0
+      },
+      {
+        "ingredient_key": "santan",
+        "tkpi_food_id": "KP0003",
+        "display_name": "Santan",
+        "amount_urt": "3",
+        "urt_unit": "sdm",
+        "grams": 45.0
+      }
+    ],
+    "base_steps": [
+      "Rendam kacang hijau 1 jam lalu rebus hingga pecah dan sangat empuk.",
+      "Tambahkan santan, masak sebentar sambil diaduk hingga mengental."
+    ],
+    "base_nutrients": {
+      "energy_kcal": 151.8,
+      "protein_g": 7.5,
+      "animal_protein_g": 0.0,
+      "fat_g": 4.8,
+      "carbs_g": 20.22,
+      "iron_mg": 2.15,
+      "zinc_mg": 0.78,
+      "calcium_mg": 78.15,
+      "vitamin_a_mcg": 4.5,
+      "vitamin_c_mg": 3.9
+    }
+  },
+  {
+    "recipe_id": "mpasi_011",
+    "title": "Nasi Lembut Ayam Kecap Tempe & Bayam",
+    "min_age_months": 12,
+    "max_age_months": 23,
+    "texture": "makanan_keluarga",
+    "meal_type": "utama",
+    "banned_under_12m": false,
+    "tags": [
+      "tinggi_protein_hewani",
+      "tinggi_zat_besi",
+      "padat_energi"
+    ],
+    "ingredients": [
+      {
+        "ingredient_key": "nasi_tim",
+        "tkpi_food_id": "AP0002",
+        "display_name": "Nasi lembek",
+        "amount_urt": "6",
+        "urt_unit": "sdm",
+        "grams": 90.0
+      },
+      {
+        "ingredient_key": "daging_ayam",
+        "tkpi_food_id": "FR0005",
+        "display_name": "Daging ayam dadu kecil",
+        "amount_urt": "1",
+        "urt_unit": "potong",
+        "grams": 40.0
+      },
+      {
+        "ingredient_key": "tempe",
+        "tkpi_food_id": "CP0077",
+        "display_name": "Tempe dadu kecil",
+        "amount_urt": "1",
+        "urt_unit": "potong",
+        "grams": 25.0
+      },
+      {
+        "ingredient_key": "bayam",
+        "tkpi_food_id": "DR0008",
+        "display_name": "Bayam rebus",
+        "amount_urt": "3",
+        "urt_unit": "sdm",
+        "grams": 30.0
+      },
+      {
+        "ingredient_key": "minyak_kelapa",
+        "tkpi_food_id": "KP0032",
+        "display_name": "Minyak untuk menumis",
+        "amount_urt": "1",
+        "urt_unit": "sdt",
+        "grams": 5.0
+      }
+    ],
+    "base_steps": [
+      "Tumis potongan dadu ayam dan tempe dengan minyak hingga matang sempurna.",
+      "Rebus bayam sebentar sebagai sayur bening.",
+      "Sajikan bersama nasi lembek hangat."
+    ],
+    "base_nutrients": {
+      "energy_kcal": 332.1,
+      "protein_g": 14.91,
+      "animal_protein_g": 7.28,
+      "fat_g": 17.68,
+      "carbs_g": 27.65,
+      "iron_mg": 3.01,
+      "zinc_mg": 1.15,
+      "calcium_mg": 71.1,
+      "vitamin_a_mcg": 75.9,
+      "vitamin_c_mg": 12.3
+    }
+  },
+  {
+    "recipe_id": "mpasi_012",
+    "title": "Omelet Telur Ayam Udang & Wortel",
+    "min_age_months": 12,
+    "max_age_months": 23,
+    "texture": "makanan_keluarga",
+    "meal_type": "utama",
+    "banned_under_12m": false,
+    "tags": [
+      "tinggi_protein_hewani",
+      "tinggi_zinc",
+      "tinggi_kalsium"
+    ],
+    "ingredients": [
+      {
+        "ingredient_key": "nasi_tim",
+        "tkpi_food_id": "AP0002",
+        "display_name": "Nasi lembek",
+        "amount_urt": "6",
+        "urt_unit": "sdm",
+        "grams": 90.0
+      },
+      {
+        "ingredient_key": "telur_ayam",
+        "tkpi_food_id": "HR0002",
+        "display_name": "Telur ayam",
+        "amount_urt": "1",
+        "urt_unit": "butir",
+        "grams": 55.0
+      },
+      {
+        "ingredient_key": "udang",
+        "tkpi_food_id": "GR0082",
+        "display_name": "Udang kupas cincang",
+        "amount_urt": "2",
+        "urt_unit": "ekor",
+        "grams": 20.0
+      },
+      {
+        "ingredient_key": "wortel",
+        "tkpi_food_id": "DR0166",
+        "display_name": "Wortel parut",
+        "amount_urt": "2",
+        "urt_unit": "sdm",
+        "grams": 20.0
+      },
+      {
+        "ingredient_key": "mentega",
+        "tkpi_food_id": "KP0002",
+        "display_name": "Mentega",
+        "amount_urt": "1",
+        "urt_unit": "sdt",
+        "grams": 5.0
+      }
+    ],
+    "base_steps": [
+      "Kocok telur ayam bersama udang kupas cincang dan wortel parut.",
+      "Dadar dengan mentega di api kecil hingga matang merata di kedua sisi.",
+      "Potong kecil seukuran gigitan dan sajikan dengan nasi."
+    ],
+    "base_nutrients": {
+      "energy_kcal": 254.2,
+      "protein_g": 12.51,
+      "animal_protein_g": 10.12,
+      "fat_g": 10.56,
+      "carbs_g": 26.04,
+      "iron_mg": 2.41,
+      "zinc_mg": 1.23,
+      "calcium_mg": 77.15,
+      "vitamin_a_mcg": 382.9,
+      "vitamin_c_mg": 3.6
+    }
+  },
+  {
+    "recipe_id": "mpasi_013",
+    "title": "Nasi Ikan Teri Kangkung & Tahu",
+    "min_age_months": 12,
+    "max_age_months": 23,
+    "texture": "makanan_keluarga",
+    "meal_type": "utama",
+    "banned_under_12m": false,
+    "tags": [
+      "tinggi_kalsium",
+      "tinggi_zat_besi",
+      "tinggi_protein_hewani"
+    ],
+    "ingredients": [
+      {
+        "ingredient_key": "nasi_tim",
+        "tkpi_food_id": "AP0002",
+        "display_name": "Nasi lembek",
+        "amount_urt": "6",
+        "urt_unit": "sdm",
+        "grams": 90.0
+      },
+      {
+        "ingredient_key": "ikan_teri",
+        "tkpi_food_id": "GR0068",
+        "display_name": "Ikan teri segar/tawar",
+        "amount_urt": "2",
+        "urt_unit": "sdm",
+        "grams": 25.0
+      },
+      {
+        "ingredient_key": "tahu",
+        "tkpi_food_id": "CP0061",
+        "display_name": "Tahu potong dadu",
+        "amount_urt": "1",
+        "urt_unit": "potong",
+        "grams": 50.0
+      },
+      {
+        "ingredient_key": "kangkung",
+        "tkpi_food_id": "DR0100",
+        "display_name": "Kangkung iris",
+        "amount_urt": "3",
+        "urt_unit": "sdm",
+        "grams": 30.0
+      },
+      {
+        "ingredient_key": "minyak_kelapa",
+        "tkpi_food_id": "KP0032",
+        "display_name": "Minyak kelapa",
+        "amount_urt": "1",
+        "urt_unit": "sdt",
+        "grams": 5.0
+      }
+    ],
+    "base_steps": [
+      "Cuci bersih ikan teri tawar, tumis bersama tahu dadu dengan sedikit minyak.",
+      "Masukkan kangkung iris dan sedikit air, masak hingga layu dan matang.",
+      "Sajikan bersama nasi hangat."
+    ],
+    "base_nutrients": {
+      "energy_kcal": 230.75,
+      "protein_g": 11.21,
+      "animal_protein_g": 2.58,
+      "fat_g": 8.27,
+      "carbs_g": 26.0,
+      "iron_mg": 3.73,
+      "zinc_mg": 0.93,
+      "calcium_mg": 377.3,
+      "vitamin_a_mcg": 116.9,
+      "vitamin_c_mg": 5.1
+    }
+  },
+  {
+    "recipe_id": "mpasi_014",
+    "title": "Sup Kentang Daging Sapi & Kacang Merah",
+    "min_age_months": 12,
+    "max_age_months": 23,
+    "texture": "makanan_keluarga",
+    "meal_type": "utama",
+    "banned_under_12m": false,
+    "tags": [
+      "tinggi_zat_besi",
+      "tinggi_zinc",
+      "tinggi_protein_hewani"
+    ],
+    "ingredients": [
+      {
+        "ingredient_key": "kentang",
+        "tkpi_food_id": "BR0013",
+        "display_name": "Kentang potong dadu",
+        "amount_urt": "1",
+        "urt_unit": "buah",
+        "grams": 80.0
+      },
+      {
+        "ingredient_key": "daging_sapi",
+        "tkpi_food_id": "FR0025",
+        "display_name": "Daging sapi potong kecil",
+        "amount_urt": "1",
+        "urt_unit": "potong",
+        "grams": 40.0
+      },
+      {
+        "ingredient_key": "kacang_merah",
+        "tkpi_food_id": "CR0026",
+        "display_name": "Kacang merah empuk",
+        "amount_urt": "2",
+        "urt_unit": "sdm",
+        "grams": 25.0
+      },
+      {
+        "ingredient_key": "tomat",
+        "tkpi_food_id": "DR0161",
+        "display_name": "Tomat merah",
+        "amount_urt": "1",
+        "urt_unit": "potong",
+        "grams": 20.0
+      }
+    ],
+    "base_steps": [
+      "Rebus daging sapi dan kacang merah hingga empuk.",
+      "Masukkan potongan kentang dan tomat, masak hingga kentang lunak.",
+      "Sajikan hangat beserta kuah kaldunya."
+    ],
+    "base_nutrients": {
+      "energy_kcal": 207.3,
+      "protein_g": 15.07,
+      "animal_protein_g": 7.6,
+      "fat_g": 4.54,
+      "carbs_g": 24.59,
+      "iron_mg": 4.06,
+      "zinc_mg": 2.53,
+      "calcium_mg": 141.1,
+      "vitamin_a_mcg": 11.85,
+      "vitamin_c_mg": 25.7
+    }
+  },
+  {
+    "recipe_id": "mpasi_015",
+    "title": "Nasi Ikan Tongkol Santan Labu Kuning",
+    "min_age_months": 12,
+    "max_age_months": 23,
+    "texture": "makanan_keluarga",
+    "meal_type": "utama",
+    "banned_under_12m": false,
+    "tags": [
+      "tinggi_protein_hewani",
+      "padat_energi"
+    ],
+    "ingredients": [
+      {
+        "ingredient_key": "nasi_tim",
+        "tkpi_food_id": "AP0002",
+        "display_name": "Nasi lembek",
+        "amount_urt": "6",
+        "urt_unit": "sdm",
+        "grams": 90.0
+      },
+      {
+        "ingredient_key": "ikan_tongkol",
+        "tkpi_food_id": "GR0070",
+        "display_name": "Ikan tongkol suwir",
+        "amount_urt": "1",
+        "urt_unit": "potong",
+        "grams": 40.0
+      },
+      {
+        "ingredient_key": "labu_kuning",
+        "tkpi_food_id": "DR0124",
+        "display_name": "Labu kuning dadu",
+        "amount_urt": "2",
+        "urt_unit": "sdm",
+        "grams": 30.0
+      },
+      {
+        "ingredient_key": "santan",
+        "tkpi_food_id": "KP0003",
+        "display_name": "Santan",
+        "amount_urt": "2",
+        "urt_unit": "sdm",
+        "grams": 30.0
+      }
+    ],
+    "base_steps": [
+      "Masak labu kuning bersama santan hingga empuk.",
+      "Masukkan suwiran ikan tongkol tanpa duri, masak hingga kuah menyusut.",
+      "Sajikan bersama nasi hangat."
+    ],
+    "base_nutrients": {
+      "energy_kcal": 194.2,
+      "protein_g": 8.54,
+      "animal_protein_g": 5.48,
+      "fat_g": 3.96,
+      "carbs_g": 30.68,
+      "iron_mg": 1.37,
+      "zinc_mg": 1.12,
+      "calcium_mg": 60.5,
+      "vitamin_a_mcg": 145.9,
+      "vitamin_c_mg": 17.8
+    }
+  },
+  {
+    "recipe_id": "mpasi_016",
+    "title": "Roti Panggang Telur Keju",
+    "min_age_months": 12,
+    "max_age_months": 23,
+    "texture": "makanan_keluarga",
+    "meal_type": "snack",
+    "banned_under_12m": false,
+    "tags": [
+      "padat_energi",
+      "tinggi_kalsium",
+      "tinggi_protein_hewani"
+    ],
+    "ingredients": [
+      {
+        "ingredient_key": "roti",
+        "tkpi_food_id": "AP0024",
+        "display_name": "Roti tawar",
+        "amount_urt": "1",
+        "urt_unit": "lembar",
+        "grams": 35.0
+      },
+      {
+        "ingredient_key": "telur_ayam",
+        "tkpi_food_id": "HR0002",
+        "display_name": "Telur ayam kocok",
+        "amount_urt": "1",
+        "urt_unit": "butir",
+        "grams": 55.0
+      },
+      {
+        "ingredient_key": "keju",
+        "tkpi_food_id": "JP0003",
+        "display_name": "Keju parut",
+        "amount_urt": "1",
+        "urt_unit": "sdm",
+        "grams": 10.0
+      },
+      {
+        "ingredient_key": "mentega",
+        "tkpi_food_id": "KP0002",
+        "display_name": "Mentega",
+        "amount_urt": "1",
+        "urt_unit": "sdt",
+        "grams": 5.0
+      }
+    ],
+    "base_steps": [
+      "Celupkan roti tawar ke dalam kocokan telur ayam.",
+      "Panggang di teflon dengan mentega, taburi keju parut di atasnya hingga matang.",
+      "Potong kecil memanjang agar mudah dipegang anak."
+    ],
+    "base_nutrients": {
+      "energy_kcal": 241.2,
+      "protein_g": 11.93,
+      "animal_protein_g": 9.1,
+      "fat_g": 12.47,
+      "carbs_g": 19.27,
+      "iron_mg": 2.38,
+      "zinc_mg": 1.2,
+      "calcium_mg": 129.25,
+      "vitamin_a_mcg": 249.8,
+      "vitamin_c_mg": 0.1
+    }
+  },
+  {
+    "recipe_id": "mpasi_017",
+    "title": "Perkedel Kentang Hati Ayam",
+    "min_age_months": 9,
+    "max_age_months": 23,
+    "texture": "cincang_halus",
+    "meal_type": "snack",
+    "banned_under_12m": false,
+    "tags": [
+      "tinggi_zat_besi",
+      "padat_energi",
+      "tinggi_protein_hewani"
+    ],
+    "ingredients": [
+      {
+        "ingredient_key": "kentang",
+        "tkpi_food_id": "BR0013",
+        "display_name": "Kentang kukus",
+        "amount_urt": "1",
+        "urt_unit": "buah",
+        "grams": 70.0
+      },
+      {
+        "ingredient_key": "hati_ayam",
+        "tkpi_food_id": "FR0007",
+        "display_name": "Hati ayam cincang",
+        "amount_urt": "1",
+        "urt_unit": "potong",
+        "grams": 30.0
+      },
+      {
+        "ingredient_key": "telur_ayam",
+        "tkpi_food_id": "HR0002",
+        "display_name": "Telur ayam",
+        "amount_urt": "1/2",
+        "urt_unit": "butir",
+        "grams": 25.0
+      },
+      {
+        "ingredient_key": "minyak_kelapa",
+        "tkpi_food_id": "KP0032",
+        "display_name": "Minyak untuk menggoreng",
+        "amount_urt": "1",
+        "urt_unit": "sdt",
+        "grams": 5.0
+      }
+    ],
+    "base_steps": [
+      "Haluskan kentang kukus, campur dengan hati ayam rebus cincang dan kocokan telur.",
+      "Bentuk bulat pipih kecil lalu panggang di teflon dengan sedikit minyak hingga kecokelatan."
+    ],
+    "base_nutrients": {
+      "energy_kcal": 212.95,
+      "protein_g": 12.79,
+      "animal_protein_g": 11.32,
+      "fat_g": 12.67,
+      "carbs_g": 9.06,
+      "iron_mg": 5.98,
+      "zinc_mg": 0.46,
+      "calcium_mg": 65.3,
+      "vitamin_a_mcg": 2044.9,
+      "vitamin_c_mg": 16.1
+    }
+  },
+  {
+    "recipe_id": "mpasi_018",
+    "title": "Smoothie Mangga Pisang",
+    "min_age_months": 6,
+    "max_age_months": 23,
+    "texture": "puree_saring",
+    "meal_type": "snack",
+    "banned_under_12m": false,
+    "tags": [
+      "tinggi_vitamin_c",
+      "tinggi_vitamin_a"
+    ],
+    "ingredients": [
+      {
+        "ingredient_key": "mangga",
+        "tkpi_food_id": "ER0054",
+        "display_name": "Mangga manis",
+        "amount_urt": "3",
+        "urt_unit": "sdm",
+        "grams": 50.0
+      },
+      {
+        "ingredient_key": "pisang",
+        "tkpi_food_id": "ER0074",
+        "display_name": "Pisang ambon",
+        "amount_urt": "1/2",
+        "urt_unit": "buah",
+        "grams": 40.0
+      }
+    ],
+    "base_steps": [
+      "Potong dadu mangga dan pisang matang.",
+      "Haluskan dengan garpu atau blender hingga lembut tanpa tambahan gula."
+    ],
+    "base_nutrients": {
+      "energy_kcal": 69.2,
+      "protein_g": 0.4,
+      "animal_protein_g": 0.0,
+      "fat_g": 0.32,
+      "carbs_g": 15.72,
+      "iron_mg": 0.58,
+      "zinc_mg": 0.08,
+      "calcium_mg": 18.0,
+      "vitamin_a_mcg": 43.0,
+      "vitamin_c_mg": 9.6
+    }
+  }
+]

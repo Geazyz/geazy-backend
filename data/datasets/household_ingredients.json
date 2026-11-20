@@ -1,0 +1,362 @@
+[
+  {
+    "ingredient_key": "nasi_tim",
+    "display_name": "Nasi / Beras",
+    "category": "Karbohidrat",
+    "tkpi_food_id": "AP0002",
+    "tkpi_food_name": "Nasi tim",
+    "synonyms": [
+      "nasi",
+      "nasi tim",
+      "beras"
+    ]
+  },
+  {
+    "ingredient_key": "kentang",
+    "display_name": "Kentang",
+    "category": "Karbohidrat",
+    "tkpi_food_id": "BR0013",
+    "tkpi_food_name": "Kentang, segar",
+    "synonyms": [
+      "kentang"
+    ]
+  },
+  {
+    "ingredient_key": "ubi",
+    "display_name": "Ubi Jalar",
+    "category": "Karbohidrat",
+    "tkpi_food_id": "BR0028",
+    "tkpi_food_name": "Ubi jalar, kuning, segar",
+    "synonyms": [
+      "ubi",
+      "ubi jalar"
+    ]
+  },
+  {
+    "ingredient_key": "jagung",
+    "display_name": "Jagung",
+    "category": "Karbohidrat",
+    "tkpi_food_id": "AR0015",
+    "tkpi_food_name": "Jagung muda, kuning, mentah",
+    "synonyms": [
+      "jagung"
+    ]
+  },
+  {
+    "ingredient_key": "roti",
+    "display_name": "Roti Tawar",
+    "category": "Karbohidrat",
+    "tkpi_food_id": "AP0024",
+    "tkpi_food_name": "Roti putih",
+    "synonyms": [
+      "roti",
+      "roti tawar"
+    ]
+  },
+  {
+    "ingredient_key": "hati_ayam",
+    "display_name": "Hati Ayam",
+    "category": "Protein Hewani",
+    "tkpi_food_id": "FR0007",
+    "tkpi_food_name": "Ayam, hati, segar",
+    "synonyms": [
+      "hati ayam",
+      "ati ayam"
+    ]
+  },
+  {
+    "ingredient_key": "telur_ayam",
+    "display_name": "Telur Ayam",
+    "category": "Protein Hewani",
+    "tkpi_food_id": "HR0002",
+    "tkpi_food_name": "Telur ayam ras, segar",
+    "synonyms": [
+      "telur",
+      "telur ayam"
+    ]
+  },
+  {
+    "ingredient_key": "telur_puyuh",
+    "display_name": "Telur Puyuh",
+    "category": "Protein Hewani",
+    "tkpi_food_id": "HR0011",
+    "tkpi_food_name": "Telur burung puyuh, segar",
+    "synonyms": [
+      "telur puyuh"
+    ]
+  },
+  {
+    "ingredient_key": "daging_ayam",
+    "display_name": "Daging Ayam",
+    "category": "Protein Hewani",
+    "tkpi_food_id": "FR0005",
+    "tkpi_food_name": "Ayam, daging, segar",
+    "synonyms": [
+      "ayam",
+      "daging ayam",
+      "dada ayam"
+    ]
+  },
+  {
+    "ingredient_key": "daging_sapi",
+    "display_name": "Daging Sapi",
+    "category": "Protein Hewani",
+    "tkpi_food_id": "FR0025",
+    "tkpi_food_name": "Sapi, daging, rendah lemak, segar",
+    "synonyms": [
+      "sapi",
+      "daging sapi"
+    ]
+  },
+  {
+    "ingredient_key": "ikan_kembung",
+    "display_name": "Ikan Kembung",
+    "category": "Protein Hewani",
+    "tkpi_food_id": "GR0050",
+    "tkpi_food_name": "Ikan oci/kembung/boto-boto, segar",
+    "synonyms": [
+      "ikan kembung",
+      "kembung"
+    ]
+  },
+  {
+    "ingredient_key": "ikan_patin",
+    "display_name": "Ikan Patin / Lele",
+    "category": "Protein Hewani",
+    "tkpi_food_id": "GR0053",
+    "tkpi_food_name": "Ikan patin, segar",
+    "synonyms": [
+      "ikan patin",
+      "patin",
+      "lele"
+    ]
+  },
+  {
+    "ingredient_key": "ikan_tongkol",
+    "display_name": "Ikan Tongkol / Tuna",
+    "category": "Protein Hewani",
+    "tkpi_food_id": "GR0070",
+    "tkpi_food_name": "Ikan tongkol, segar",
+    "synonyms": [
+      "tongkol",
+      "tuna"
+    ]
+  },
+  {
+    "ingredient_key": "ikan_teri",
+    "display_name": "Ikan Teri",
+    "category": "Protein Hewani",
+    "tkpi_food_id": "GR0068",
+    "tkpi_food_name": "Ikan teri, segar",
+    "synonyms": [
+      "ikan teri",
+      "teri"
+    ]
+  },
+  {
+    "ingredient_key": "udang",
+    "display_name": "Udang",
+    "category": "Protein Hewani",
+    "tkpi_food_id": "GR0082",
+    "tkpi_food_name": "Udang galah, segar",
+    "synonyms": [
+      "udang"
+    ]
+  },
+  {
+    "ingredient_key": "tahu",
+    "display_name": "Tahu",
+    "category": "Protein Nabati",
+    "tkpi_food_id": "CP0061",
+    "tkpi_food_name": "Tahu, mentah",
+    "synonyms": [
+      "tahu"
+    ]
+  },
+  {
+    "ingredient_key": "tempe",
+    "display_name": "Tempe",
+    "category": "Protein Nabati",
+    "tkpi_food_id": "CP0077",
+    "tkpi_food_name": "Tempe kedelai murni, mentah",
+    "synonyms": [
+      "tempe"
+    ]
+  },
+  {
+    "ingredient_key": "kacang_hijau",
+    "display_name": "Kacang Hijau",
+    "category": "Protein Nabati",
+    "tkpi_food_id": "CR0061",
+    "tkpi_food_name": "Kacang hijau, kering, mentah",
+    "synonyms": [
+      "kacang hijau"
+    ]
+  },
+  {
+    "ingredient_key": "kacang_merah",
+    "display_name": "Kacang Merah",
+    "category": "Protein Nabati",
+    "tkpi_food_id": "CR0026",
+    "tkpi_food_name": "Kacang merah, kering",
+    "synonyms": [
+      "kacang merah"
+    ]
+  },
+  {
+    "ingredient_key": "bayam",
+    "display_name": "Bayam",
+    "category": "Sayuran",
+    "tkpi_food_id": "DR0008",
+    "tkpi_food_name": "Bayam, segar",
+    "synonyms": [
+      "bayam"
+    ]
+  },
+  {
+    "ingredient_key": "wortel",
+    "display_name": "Wortel",
+    "category": "Sayuran",
+    "tkpi_food_id": "DR0166",
+    "tkpi_food_name": "Wortel, segar",
+    "synonyms": [
+      "wortel"
+    ]
+  },
+  {
+    "ingredient_key": "labu_kuning",
+    "display_name": "Labu Kuning",
+    "category": "Sayuran",
+    "tkpi_food_id": "DR0124",
+    "tkpi_food_name": "Labu waluh/labu kuning/labu parang/sambiki, segar",
+    "synonyms": [
+      "labu kuning",
+      "waluh"
+    ]
+  },
+  {
+    "ingredient_key": "tomat",
+    "display_name": "Tomat",
+    "category": "Sayuran",
+    "tkpi_food_id": "DR0161",
+    "tkpi_food_name": "Tomat merah, segar",
+    "synonyms": [
+      "tomat"
+    ]
+  },
+  {
+    "ingredient_key": "daun_kelor",
+    "display_name": "Daun Kelor",
+    "category": "Sayuran",
+    "tkpi_food_id": "DR0038",
+    "tkpi_food_name": "Daun kelor/barungge, segar",
+    "synonyms": [
+      "daun kelor",
+      "kelor"
+    ]
+  },
+  {
+    "ingredient_key": "kangkung",
+    "display_name": "Kangkung",
+    "category": "Sayuran",
+    "tkpi_food_id": "DR0100",
+    "tkpi_food_name": "Kangkung, segar",
+    "synonyms": [
+      "kangkung"
+    ]
+  },
+  {
+    "ingredient_key": "buncis",
+    "display_name": "Buncis",
+    "category": "Sayuran",
+    "tkpi_food_id": "DR0013",
+    "tkpi_food_name": "Buncis, segar",
+    "synonyms": [
+      "buncis"
+    ]
+  },
+  {
+    "ingredient_key": "pisang",
+    "display_name": "Pisang",
+    "category": "Buah",
+    "tkpi_food_id": "ER0074",
+    "tkpi_food_name": "Pisang ambon, segar",
+    "synonyms": [
+      "pisang"
+    ]
+  },
+  {
+    "ingredient_key": "alpukat",
+    "display_name": "Alpukat",
+    "category": "Buah",
+    "tkpi_food_id": "ER0001",
+    "tkpi_food_name": "Alpukat, segar",
+    "synonyms": [
+      "alpukat"
+    ]
+  },
+  {
+    "ingredient_key": "mangga",
+    "display_name": "Mangga",
+    "category": "Buah",
+    "tkpi_food_id": "ER0054",
+    "tkpi_food_name": "Mangga",
+    "synonyms": [
+      "mangga"
+    ]
+  },
+  {
+    "ingredient_key": "apel",
+    "display_name": "Apel",
+    "category": "Buah",
+    "tkpi_food_id": "ER0004",
+    "tkpi_food_name": "Apel, segar",
+    "synonyms": [
+      "apel"
+    ]
+  },
+  {
+    "ingredient_key": "minyak_kelapa",
+    "display_name": "Minyak Kelapa / Sayur",
+    "category": "Lemak Tambahan",
+    "tkpi_food_id": "KP0032",
+    "tkpi_food_name": "Minyak vco",
+    "synonyms": [
+      "minyak",
+      "minyak kelapa",
+      "minyak goreng"
+    ]
+  },
+  {
+    "ingredient_key": "santan",
+    "display_name": "Santan",
+    "category": "Lemak Tambahan",
+    "tkpi_food_id": "KP0003",
+    "tkpi_food_name": "Santan (dengan air)",
+    "synonyms": [
+      "santan"
+    ]
+  },
+  {
+    "ingredient_key": "mentega",
+    "display_name": "Mentega / Margarin",
+    "category": "Lemak Tambahan",
+    "tkpi_food_id": "KP0002",
+    "tkpi_food_name": "Mentega",
+    "synonyms": [
+      "mentega",
+      "butter",
+      "margarin"
+    ]
+  },
+  {
+    "ingredient_key": "keju",
+    "display_name": "Keju",
+    "category": "Lemak Tambahan",
+    "tkpi_food_id": "JP0003",
+    "tkpi_food_name": "Keju",
+    "synonyms": [
+      "keju"
+    ]
+  }
+]
