@@ -2,14 +2,19 @@ package server
 
 import (
 	"net/http"
+	"time"
 
 	"github.com/Geazyz/geazy-backend/internal/httpx"
+	"github.com/Geazyz/geazy-backend/internal/middleware"
+	"github.com/Geazyz/geazy-backend/internal/modules/auth"
 	"github.com/Geazyz/geazy-backend/internal/ratelimit"
 	"github.com/gin-gonic/gin"
 	"github.com/redis/go-redis/v9"
 )
 
-type Handlers struct{}
+type Handlers struct {
+	Auth *auth.Handler
+}
 
 type RoutesConfig struct {
 	JWTSecret     string
@@ -23,4 +28,31 @@ func RegisterRoutes(r *gin.Engine, cfg RoutesConfig, limiter *ratelimit.Limiter,
 	r.GET("/health", func(c *gin.Context) {
 		httpx.Success(c, http.StatusOK, gin.H{"status": "ok", "service": "geazy-backend"})
 	})
+
+	v1 := r.Group("/api/v1")
+
+	authGroup := v1.Group("/auth")
+	authGroup.Use(middleware.RateLimit(limiter, "auth", 60, time.Minute, false))
+	{
+		authGroup.POST("/register", h.Auth.Register)
+		authGroup.POST("/login", h.Auth.Login)
+		authGroup.POST("/verify-email", h.Auth.VerifyEmail)
+		authGroup.POST("/resend-verification", h.Auth.ResendVerification)
+		authGroup.POST("/refresh", h.Auth.Refresh)
+		authGroup.POST("/logout", h.Auth.Logout)
+		authGroup.POST("/forgot-password", h.Auth.ForgotPassword)
+		authGroup.POST("/resend-otp", h.Auth.ResendOTP)
+		authGroup.POST("/forgot-password/resend", h.Auth.ResendOTP)
+		authGroup.POST("/verify-otp", h.Auth.VerifyOTP)
+		authGroup.POST("/reset-password", h.Auth.ResetPassword)
+		authGroup.GET("/google/start", h.Auth.GoogleStart)
+		authGroup.GET("/google/callback", h.Auth.GoogleCallback)
+	}
+
+	protected := v1.Group("")
+	protected.Use(middleware.AuthRequired(cfg.JWTSecret, cfg.JWTIssuer, cfg.JWTAudience, cfg.Redis))
+	{
+		protected.GET("/auth/me", h.Auth.Me)
+		protected.POST("/auth/change-password", middleware.RateLimit(limiter, "change-password", 10, time.Hour, true), h.Auth.ChangePassword)
+	}
 }

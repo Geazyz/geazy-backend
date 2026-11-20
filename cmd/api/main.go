@@ -9,11 +9,14 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/Geazyz/geazy-backend/internal/clients/google"
 	"github.com/Geazyz/geazy-backend/internal/config"
 	"github.com/Geazyz/geazy-backend/internal/database"
 	"github.com/Geazyz/geazy-backend/internal/datasets"
 	"github.com/Geazyz/geazy-backend/internal/db/sqlc"
 	"github.com/Geazyz/geazy-backend/internal/logger"
+	"github.com/Geazyz/geazy-backend/internal/mailer"
+	"github.com/Geazyz/geazy-backend/internal/modules/auth"
 	"github.com/Geazyz/geazy-backend/internal/ratelimit"
 	"github.com/Geazyz/geazy-backend/internal/server"
 )
@@ -60,8 +63,41 @@ func main() {
 		defer rdb.Close()
 	}
 
-	_ = sqlc.New(pool)
+	queries := sqlc.New(pool)
 	limiter := ratelimit.New(rdb)
+
+	var mailSender mailer.Sender
+	if smtpSender := mailer.NewSMTP(cfg.SMTPHost, cfg.SMTPPort, cfg.SMTPUsername, cfg.SMTPPassword, cfg.SMTPFrom, cfg.SMTPTLS); smtpSender != nil {
+		mailSender = smtpSender
+	} else if cfg.AppEnv != "production" {
+		log.Warn("smtp_not_configured_using_dev_reset_link_fallback")
+	}
+
+	var googleClient *google.Client
+	if cfg.GoogleClientID != "" {
+		googleClient = google.NewClient(google.Config{
+			ClientID:     cfg.GoogleClientID,
+			ClientSecret: cfg.GoogleClientSecret,
+			RedirectURL:  cfg.GoogleRedirectURL,
+		})
+	}
+
+	authSvc := auth.NewService(queries, auth.Options{
+		AppEnv:             cfg.AppEnv,
+		FrontendURL:        cfg.FrontendURL,
+		JWTSecret:          cfg.JWTSecret,
+		JWTExpiry:          cfg.JWTExpiry,
+		RefreshTokenExpiry: cfg.RefreshTokenExpiry,
+		ResetTokenExpiry:   cfg.ResetTokenExpiry,
+		JWTIssuer:          cfg.JWTIssuer,
+		JWTAudience:        cfg.JWTAudience,
+		Mailer:             mailSender,
+		Limiter:            limiter,
+		Logger:             log,
+		Google:             googleClient,
+		Pool:               pool,
+		Redis:              rdb,
+	})
 
 	engine := server.NewEngine(cfg.AppEnv, cfg.CORSOrigins, cfg.TrustedProxies, cfg.AppEnv == "production", log)
 	server.RegisterRoutes(engine, server.RoutesConfig{
@@ -70,7 +106,15 @@ func main() {
 		JWTAudience:   cfg.JWTAudience,
 		EnableSwagger: cfg.EnableSwagger,
 		Redis:         rdb,
-	}, limiter, server.Handlers{})
+	}, limiter, server.Handlers{
+		Auth: auth.NewHandler(authSvc, auth.HandlerOptions{
+			Secure:        cfg.CookieSecure,
+			Domain:        cfg.CookieDomain,
+			SameSite:      cfg.CookieSameSite,
+			RefreshExpiry: cfg.RefreshTokenExpiry,
+			FrontendURL:   cfg.FrontendURL,
+		}),
+	})
 
 	srv := server.NewHTTPServer(cfg.AppPort, engine)
 	go func() {
