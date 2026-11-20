@@ -9,6 +9,7 @@ import (
 	"github.com/Geazyz/geazy-backend/internal/modules/auth"
 	"github.com/Geazyz/geazy-backend/internal/modules/children"
 	"github.com/Geazyz/geazy-backend/internal/modules/growth"
+	"github.com/Geazyz/geazy-backend/internal/modules/nutrilog"
 	"github.com/Geazyz/geazy-backend/internal/ratelimit"
 	"github.com/gin-gonic/gin"
 	"github.com/redis/go-redis/v9"
@@ -18,6 +19,7 @@ type Handlers struct {
 	Auth     *auth.Handler
 	Children *children.Handler
 	Growth   *growth.Handler
+	NutriLog *nutrilog.Handler
 }
 
 type RoutesConfig struct {
@@ -71,5 +73,14 @@ func RegisterRoutes(r *gin.Engine, cfg RoutesConfig, limiter *ratelimit.Limiter,
 		protected.GET("/children/:childId/growth", h.Growth.List)
 		protected.PATCH("/growth/:recordId", h.Growth.Update)
 		protected.DELETE("/growth/:recordId", h.Growth.Delete)
+
+		// G-NutriLog. Parsing is LLM-backed, so it gets a stricter per-user cap.
+		protected.POST("/nutrilog/parse", middleware.RateLimit(limiter, "nutrilog-parse", 30, time.Hour, true), h.NutriLog.Parse)
+		protected.GET("/foods/search", middleware.RateLimit(limiter, "food-search", 120, time.Minute, true), h.NutriLog.SearchFoods)
+		protected.POST("/children/:childId/nutrilog", h.NutriLog.CreateLog)
+		protected.GET("/children/:childId/nutrilog/summary", h.NutriLog.DailySummary)
+		protected.GET("/children/:childId/nutrilog/history", h.NutriLog.History)
+		protected.PATCH("/nutrilog/:logId", h.NutriLog.UpdateLog)
+		protected.DELETE("/nutrilog/:logId", h.NutriLog.DeleteLog)
 	}
 }

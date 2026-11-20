@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/Geazyz/geazy-backend/internal/clients/google"
+	"github.com/Geazyz/geazy-backend/internal/clients/groq"
 	"github.com/Geazyz/geazy-backend/internal/config"
 	"github.com/Geazyz/geazy-backend/internal/database"
 	"github.com/Geazyz/geazy-backend/internal/datasets"
@@ -19,6 +20,7 @@ import (
 	"github.com/Geazyz/geazy-backend/internal/modules/auth"
 	"github.com/Geazyz/geazy-backend/internal/modules/children"
 	"github.com/Geazyz/geazy-backend/internal/modules/growth"
+	"github.com/Geazyz/geazy-backend/internal/modules/nutrilog"
 	"github.com/Geazyz/geazy-backend/internal/ratelimit"
 	"github.com/Geazyz/geazy-backend/internal/server"
 )
@@ -66,6 +68,7 @@ func main() {
 	}
 
 	queries := sqlc.New(pool)
+	groqClient := groq.NewClient(cfg.GroqAPIKey, cfg.GroqBaseURL, cfg.GroqModel, cfg.GroqTimeout)
 	limiter := ratelimit.New(rdb)
 
 	var mailSender mailer.Sender
@@ -102,6 +105,7 @@ func main() {
 	})
 	childrenSvc := children.NewService(queries)
 	growthSvc := growth.NewService(queries, store, cfg.EarlyWarningAIURL, cfg.EarlyWarningTimeout)
+	nutriSvc := nutrilog.NewService(queries, store, groqClient)
 
 	engine := server.NewEngine(cfg.AppEnv, cfg.CORSOrigins, cfg.TrustedProxies, cfg.AppEnv == "production", log)
 	server.RegisterRoutes(engine, server.RoutesConfig{
@@ -120,6 +124,7 @@ func main() {
 		}),
 		Children: children.NewHandler(childrenSvc),
 		Growth:   growth.NewHandler(growthSvc),
+		NutriLog: nutrilog.NewHandler(nutriSvc),
 	})
 
 	srv := server.NewHTTPServer(cfg.AppPort, engine)
