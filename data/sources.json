@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0",
+  "project": "Geazy",
+  "description": "Manifest dan daftar sumber resmi untuk seluruh dataset deterministik di data/datasets/. Angka gizi dan status pertumbuhan selalu dihitung dari dataset ini, bukan dari LLM.",
+  "datasets": [
+    {
+      "dataset_id": "who_lms_standards",
+      "file_path": "data/datasets/who_lms_standards.json",
+      "sha256": "a95c7f1e0bba526f7a1eab87059e0df5de652a010dbc9401feb8ad083ad9efe5",
+      "bytes": 237847,
+      "source_name": "WHO Child Growth Standards (2006) - Expanded LMS Tables (WFA, LHFA, WFL/WFH)",
+      "publisher": "World Health Organization (WHO)",
+      "source_url": "https://www.who.int/tools/child-growth-standards",
+      "indicator_urls": [
+        "https://www.who.int/tools/child-growth-standards/standards/weight-for-age",
+        "https://www.who.int/tools/child-growth-standards/standards/length-height-for-age",
+        "https://www.who.int/tools/child-growth-standards/standards/weight-for-length-height"
+      ],
+      "verified_by": "scripts/verify_who_lms.py: 8/8 files, 0 mismatching rows vs cdn.who.int xlsx",
+      "used_by": ["G-Growth"]
+    },
+    {
+      "dataset_id": "tkpi_foods",
+      "file_path": "data/datasets/tkpi_foods.json",
+      "sha256": "dbb750b759443805bfdbf5f61cfd6d5395f66bc8a7be7703f72a78e9fb69df5c",
+      "bytes": 2610950,
+      "record_count": 5288,
+      "source_name": "Data Komposisi Pangan Indonesia (TKPI) Kemenkes RI",
+      "publisher": "Kementerian Kesehatan Republik Indonesia (Kemenkes RI)",
+      "source_url": "https://www.panganku.org/id-ID/semua_nutrisi",
+      "notes": "5288 makanan dari database resmi panganku.org (Kemenkes RI). Kode resmi format XX0000 (e.g. DR0008=Bayam segar, FR0007=Hati ayam). Nilai iron/zinc/protein dengan desimal di-overlay dari TKPI 2017 (data/raw/tkpi_2017_legacy.json) untuk item yang cocok. Vitamin A menggunakan RAE (Retinol Activity Equivalents) dari kolom resmi panganku.org. Scraped via scripts/scrape_tkpi.py, built via scripts/build_tkpi_dataset.py.",
+      "scraper": "scripts/scrape_tkpi.py",
+      "builder": "scripts/build_tkpi_dataset.py",
+      "used_by": ["G-NutriLog", "G-Menu"]
+    },
+    {
+      "dataset_id": "akg_targets",
+      "file_path": "data/datasets/akg_targets.json",
+      "sha256": "b8aacaf2ca11608d85e20d7f98aae315f3f24a060a4923fb18fb4ac35ed9a5b2",
+      "bytes": 4701,
+      "source_name": "Permenkes RI No. 28 Tahun 2019 tentang Angka Kecukupan Gizi (AKG) & WHO Complementary Feeding Guidelines",
+      "publisher": "Kementerian Kesehatan RI & WHO",
+      "source_url": "https://peraturan.bpk.go.id/Details/138621/permenkes-no-28-tahun-2019",
+      "notes": "Mencakup target AKG total harian serta target khusus MPASI saat anak masih menyusu (is_breastfeeding=true) untuk usia 6-8, 9-11, dan 12-23 bulan. Nilai diverifikasi visual dari PDF resmi Permenkes 28/2019 yang didownload dari peraturan.bpk.go.id.",
+      "used_by": ["G-NutriLog", "G-Menu"]
+    },
+    {
+      "dataset_id": "urt_conversions",
+      "file_path": "data/datasets/urt_conversions.json",
+      "sha256": "39be7c6b4babbb1a40f0e02c08bfc96e969d425d7fcab3fef6999ef20d6bdc3b",
+      "bytes": 3127,
+      "source_name": "Pedoman Konversi Ukuran Rumah Tangga (URT) ke Gram",
+      "publisher": "Kementerian Kesehatan RI (Buku Foto Makanan / TKPI)",
+      "source_url": "https://www.panganku.org/id-ID/semua_nutrisi",
+      "notes": "Konversi satuan rumah tangga Indonesia (sdm, sdt, potong, butir, mangkuk, gelas, dll.) menjadi gram.",
+      "used_by": ["G-NutriLog"]
+    },
+    {
+      "dataset_id": "age_safety_rules",
+      "file_path": "data/datasets/age_safety_rules.json",
+      "sha256": "df9c0630fc02b2952acafd0c2e638c596ed6ae2a59c91b4affe6a405ab7a80ee",
+      "bytes": 3457,
+      "source_name": "Pedoman Pemberian Makan Bayi dan Anak (PMBA) & Rekomendasi Praktik Pemberian Makan Berbasis Bukti",
+      "publisher": "Kementerian Kesehatan RI & Ikatan Dokter Anak Indonesia (IDAI)",
+      "source_url": "https://www.idai.or.id/artikel/klinik/asi/pemberian-makanan-pendamping-air-susu-ibu-mpasi",
+      "notes": "Aturan tekstur per kelompok usia dan daftar bahan terlarang: madu & susu sapi cair <12bln (botulisme), garam/MSG/kaldu instan <12bln (beban ginjal), gula tambahan <12bln (WHO), choking hazards & bahan mentah/kafein <24bln (IDAI/Kemenkes PMBA).",
+      "used_by": ["G-Menu"]
+    },
+    {
+      "dataset_id": "household_ingredients",
+      "file_path": "data/datasets/household_ingredients.json",
+      "sha256": "046bc6e5341e082a2a81c0ad171599e5129f6c360f80dc98b0088b7e06300d51",
+      "bytes": 7875,
+      "record_count": 34,
+      "source_name": "Daftar Bahan Pangan Rumah Tangga MPASI (Terhubung ke TKPI Kemenkes resmi panganku.org)",
+      "publisher": "Kementerian Kesehatan RI (TKPI)",
+      "source_url": "https://www.panganku.org/id-ID/semua_nutrisi",
+      "notes": "34 bahan dapur umum dipetakan ke kode resmi TKPI panganku.org (mis. bayam=DR0008, hati ayam=FR0007). Mapping via data/tkpi_ingredient_map.json. Built via scripts/build_mpasi_dataset.py.",
+      "used_by": ["G-Menu", "G-NutriLog"]
+    },
+    {
+      "dataset_id": "mpasi_recipes",
+      "file_path": "data/datasets/mpasi_recipes.json",
+      "sha256": "85e3d1f4d5d179c2e3ad75e7cb979e127a379bb9bc78b7726980ca3be68d9172",
+      "bytes": 30288,
+      "record_count": 18,
+      "source_name": "Buku Resep Makanan Lokal Bayi dan Anak (MPASI) Kemenkes RI & IDAI",
+      "publisher": "Kementerian Kesehatan RI",
+      "source_url": "https://eprints.poltekkesadisutjipto.ac.id/id/eprint/1953/1/Share%20Buku%20Menu%20Makanan%20Lokal.pdf",
+      "notes": "18 resep MPASI terkurasi (6-8, 9-11, 12-23 bulan) dengan base_nutrients yang dihitung deterministik dari tkpi_foods.json (panganku.org resmi). Built via scripts/build_mpasi_dataset.py.",
+      "used_by": ["G-Menu"]
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "source": "Kemenkes RI - Pedoman Pemberian Makan Bayi dan Anak (PMBA); WHO Guiding Principles for Complementary Feeding of the Breastfed Child; IDAI rekomendasi MPASI",
+  "textures_by_age": [
+    {
+      "min_age_months": 6,
+      "max_age_months": 8,
+      "texture_code": "puree_saring",
+      "texture_label": "Bubur kental / lumat halus (disaring)",
+      "guidance": "Tekstur kental tidak mudah tumpah dari sendok, disaring/dihaluskan."
+    },
+    {
+      "min_age_months": 9,
+      "max_age_months": 11,
+      "texture_code": "cincang_halus",
+      "texture_label": "Tim cincang halus / finger food lembut",
+      "guidance": "Makanan dicincang halus atau ditumbuk kasar agar bayi belajar mengunyah."
+    },
+    {
+      "min_age_months": 12,
+      "max_age_months": 23,
+      "texture_code": "makanan_keluarga",
+      "texture_label": "Makanan keluarga dipotong kecil",
+      "guidance": "Menu keluarga yang tidak pedas, dipotong kecil seukuran gigitan anak."
+    },
+    {
+      "min_age_months": 24,
+      "max_age_months": 59,
+      "texture_code": "makanan_keluarga",
+      "texture_label": "Makanan keluarga normal",
+      "guidance": "Porsi anak dengan gizi seimbang."
+    }
+  ],
+  "banned_ingredients": [
+    {
+      "keyword": "madu",
+      "aliases": [
+        "honey",
+        "madu murni",
+        "madu hutan"
+      ],
+      "min_safe_age_months": 12,
+      "reason": "Risiko botulisme pada bayi di bawah 12 bulan.",
+      "severity": "BLOCK"
+    },
+    {
+      "keyword": "susu sapi cair",
+      "aliases": [
+        "susu uht",
+        "susu segar sapi",
+        "susu murni"
+      ],
+      "min_safe_age_months": 12,
+      "reason": "Susu sapi cair sebagai minuman utama tidak dianjurkan sebelum 12 bulan karena berisiko membebani ginjal dan mengganggu penyerapan zat besi.",
+      "severity": "BLOCK"
+    },
+    {
+      "keyword": "kacang utuh",
+      "aliases": [
+        "kacang tanah utuh",
+        "almond utuh",
+        "anggur utuh",
+        "popcorn"
+      ],
+      "min_safe_age_months": 24,
+      "reason": "Risiko tersedak (choking hazard) pada anak di bawah 2 tahun.",
+      "severity": "BLOCK"
+    },
+    {
+      "keyword": "mentah",
+      "aliases": [
+        "telur mentah",
+        "setengah matang",
+        "ikan mentah",
+        "sashimi"
+      ],
+      "min_safe_age_months": 24,
+      "reason": "Semua protein hewani MPASI harus dimasak matang sempurna untuk mencegah infeksi bakteri.",
+      "severity": "BLOCK"
+    },
+    {
+      "keyword": "kafein",
+      "aliases": [
+        "kopi",
+        "teh",
+        "matcha",
+        "cokelat hitam"
+      ],
+      "min_safe_age_months": 24,
+      "reason": "Kafein dan tanin menghambat penyerapan zat besi dan tidak aman bagi bayi/balita.",
+      "severity": "BLOCK"
+    },
+    {
+      "keyword": "garam",
+      "aliases": [
+        "garam dapur",
+        "penyedap",
+        "msg",
+        "kaldu instan",
+        "kaldu bubuk"
+      ],
+      "min_safe_age_months": 12,
+      "reason": "Ginjal bayi belum matang; MPASI tidak ditambah garam, gula, atau penyedap sebelum 12 bulan (Kemenkes PMBA).",
+      "severity": "BLOCK"
+    },
+    {
+      "keyword": "gula",
+      "aliases": [
+        "gula pasir",
+        "gula merah",
+        "gula aren",
+        "sirup",
+        "kental manis"
+      ],
+      "min_safe_age_months": 12,
+      "reason": "Gula tambahan tidak dianjurkan pada MPASI sebelum 12 bulan (Kemenkes PMBA, WHO).",
+      "severity": "BLOCK"
+    }
+  ]
+}

@@ -1,0 +1,178 @@
+{
+  "source": "Pedoman Konversi Ukuran Rumah Tangga (URT) Kemenkes RI & TKPI",
+  "unit_aliases": {
+    "gram": "g",
+    "gr": "g",
+    "g": "g",
+    "ml": "ml",
+    "sendok makan": "sdm",
+    "sdm": "sdm",
+    "sendok teh": "sdt",
+    "sdt": "sdt",
+    "potong": "potong",
+    "ptg": "potong",
+    "iris": "potong",
+    "butir": "butir",
+    "btr": "butir",
+    "buah": "buah",
+    "bh": "buah",
+    "mangkuk": "mangkuk",
+    "mangkok": "mangkuk",
+    "gelas": "gelas",
+    "gls": "gelas",
+    "cangkir": "cangkir",
+    "genggam": "genggam",
+    "ikat": "ikat",
+    "lembar": "lembar",
+    "ekor": "ekor",
+    "porsi": "porsi",
+    "siung": "siung"
+  },
+  "default_grams_per_unit": {
+    "g": 1.0,
+    "ml": 1.0,
+    "sdm": 15.0,
+    "sdt": 5.0,
+    "potong": 40.0,
+    "butir": 55.0,
+    "buah": 80.0,
+    "mangkuk": 150.0,
+    "gelas": 200.0,
+    "cangkir": 150.0,
+    "genggam": 30.0,
+    "ikat": 50.0,
+    "lembar": 15.0,
+    "ekor": 50.0,
+    "porsi": 100.0,
+    "siung": 5.0
+  },
+  "food_specific_grams": {
+    "nasi tim": {
+      "sdm": 15.0,
+      "mangkuk": 150.0,
+      "porsi": 100.0
+    },
+    "nasi putih": {
+      "sdm": 15.0,
+      "centong": 60.0,
+      "mangkuk": 150.0,
+      "porsi": 100.0
+    },
+    "bubur": {
+      "sdm": 15.0,
+      "mangkuk": 150.0,
+      "porsi": 120.0
+    },
+    "kentang": {
+      "buah": 100.0,
+      "potong": 40.0,
+      "sdm": 15.0
+    },
+    "ubi": {
+      "buah": 100.0,
+      "potong": 50.0,
+      "sdm": 15.0
+    },
+    "hati ayam": {
+      "potong": 30.0,
+      "buah": 30.0,
+      "sdm": 15.0
+    },
+    "telur ayam": {
+      "butir": 55.0,
+      "buah": 55.0
+    },
+    "telur puyuh": {
+      "butir": 10.0,
+      "buah": 10.0
+    },
+    "daging ayam": {
+      "potong": 40.0,
+      "sdm": 15.0
+    },
+    "daging sapi": {
+      "potong": 35.0,
+      "sdm": 15.0
+    },
+    "ikan": {
+      "potong": 40.0,
+      "ekor": 50.0,
+      "sdm": 15.0
+    },
+    "ikan teri": {
+      "sdm": 10.0,
+      "genggam": 20.0
+    },
+    "udang": {
+      "ekor": 10.0,
+      "sdm": 15.0
+    },
+    "tahu": {
+      "potong": 50.0,
+      "buah": 50.0,
+      "sdm": 15.0
+    },
+    "tempe": {
+      "potong": 25.0,
+      "sdm": 15.0
+    },
+    "bayam": {
+      "mangkuk": 50.0,
+      "sdm": 10.0,
+      "ikat": 50.0,
+      "genggam": 25.0
+    },
+    "wortel": {
+      "potong": 15.0,
+      "sdm": 10.0,
+      "buah": 60.0
+    },
+    "labu kuning": {
+      "potong": 40.0,
+      "sdm": 15.0
+    },
+    "pisang": {
+      "buah": 75.0,
+      "potong": 35.0,
+      "sdm": 15.0
+    },
+    "alpukat": {
+      "buah": 100.0,
+      "potong": 40.0,
+      "sdm": 15.0
+    },
+    "pepaya": {
+      "potong": 70.0,
+      "sdm": 15.0
+    },
+    "jeruk": {
+      "buah": 80.0
+    },
+    "apel": {
+      "buah": 100.0,
+      "potong": 35.0
+    },
+    "mangga": {
+      "buah": 100.0,
+      "potong": 40.0
+    },
+    "minyak kelapa": {
+      "sdt": 5.0,
+      "sdm": 15.0
+    },
+    "mentega": {
+      "sdt": 5.0,
+      "sdm": 15.0
+    },
+    "santan": {
+      "sdm": 15.0,
+      "gelas": 200.0,
+      "sdt": 5.0
+    },
+    "keju": {
+      "potong": 15.0,
+      "sdm": 10.0,
+      "lembar": 15.0
+    }
+  }
+}

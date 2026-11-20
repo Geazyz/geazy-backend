@@ -1,0 +1,92 @@
+package main
+
+import (
+	"context"
+	"errors"
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+
+	"github.com/Geazyz/geazy-backend/internal/config"
+	"github.com/Geazyz/geazy-backend/internal/database"
+	"github.com/Geazyz/geazy-backend/internal/datasets"
+	"github.com/Geazyz/geazy-backend/internal/db/sqlc"
+	"github.com/Geazyz/geazy-backend/internal/logger"
+	"github.com/Geazyz/geazy-backend/internal/ratelimit"
+	"github.com/Geazyz/geazy-backend/internal/server"
+)
+
+// @title                       Geazy Backend API
+// @version                     1.0
+// @description                 Asisten gizi harian & pencegahan stunting untuk anak usia 6–24 bulan (G-Growth, G-NutriLog, G-Menu).
+// @BasePath                    /
+// @securityDefinitions.apikey  BearerAuth
+// @in                          header
+// @name                        Authorization
+func main() {
+	cfg, err := config.Load()
+	if err != nil {
+		panic(err)
+	}
+
+	log := logger.New(cfg.AppEnv)
+	ctx := context.Background()
+
+	store, err := datasets.Load(cfg.DatasetsDir)
+	if err != nil {
+		log.Error("failed_to_load_datasets", "error", err)
+		os.Exit(1)
+	}
+	log.Info("datasets_loaded",
+		"tkpi_foods", len(store.TKPI),
+		"recipes", len(store.Recipes),
+		"household_ingredients", len(store.HouseholdIngredients),
+	)
+
+	pool, err := database.NewPostgresPool(ctx, cfg.DatabaseURL)
+	if err != nil {
+		log.Error("failed_to_connect_postgres", "error", err)
+		os.Exit(1)
+	}
+	defer pool.Close()
+
+	rdb, err := database.NewRedisClient(ctx, cfg.RedisURL)
+	if err != nil {
+		log.Warn("redis_unavailable_continuing_without_cache", "error", err)
+		rdb = nil
+	} else {
+		defer rdb.Close()
+	}
+
+	_ = sqlc.New(pool)
+	limiter := ratelimit.New(rdb)
+
+	engine := server.NewEngine(cfg.AppEnv, cfg.CORSOrigins, cfg.TrustedProxies, cfg.AppEnv == "production", log)
+	server.RegisterRoutes(engine, server.RoutesConfig{
+		JWTSecret:     cfg.JWTSecret,
+		JWTIssuer:     cfg.JWTIssuer,
+		JWTAudience:   cfg.JWTAudience,
+		EnableSwagger: cfg.EnableSwagger,
+		Redis:         rdb,
+	}, limiter, server.Handlers{})
+
+	srv := server.NewHTTPServer(cfg.AppPort, engine)
+	go func() {
+		log.Info("server_starting", "port", cfg.AppPort)
+		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			log.Error("server_error", "error", err)
+			os.Exit(1)
+		}
+	}()
+
+	quit := make(chan os.Signal, 1)
+	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
+	<-quit
+
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	_ = srv.Shutdown(shutdownCtx)
+	log.Info("server_stopped")
+}

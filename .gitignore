@@ -1,0 +1,11 @@
+# Environment files
+.env
+.env.*
+!.env.example
+
+bin/
+*.exe
+*.out
+tmp/
+__pycache__/
+.DS_Store
