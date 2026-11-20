@@ -20,6 +20,7 @@ import (
 	"github.com/Geazyz/geazy-backend/internal/modules/auth"
 	"github.com/Geazyz/geazy-backend/internal/modules/children"
 	"github.com/Geazyz/geazy-backend/internal/modules/growth"
+	"github.com/Geazyz/geazy-backend/internal/modules/menu"
 	"github.com/Geazyz/geazy-backend/internal/modules/nutrilog"
 	"github.com/Geazyz/geazy-backend/internal/ratelimit"
 	"github.com/Geazyz/geazy-backend/internal/server"
@@ -106,6 +107,7 @@ func main() {
 	childrenSvc := children.NewService(queries)
 	growthSvc := growth.NewService(queries, store, cfg.EarlyWarningAIURL, cfg.EarlyWarningTimeout)
 	nutriSvc := nutrilog.NewService(queries, store, groqClient)
+	menuSvc := menu.NewService(queries, store, groqClient, nutriSvc)
 
 	engine := server.NewEngine(cfg.AppEnv, cfg.CORSOrigins, cfg.TrustedProxies, cfg.AppEnv == "production", log)
 	server.RegisterRoutes(engine, server.RoutesConfig{
@@ -125,6 +127,7 @@ func main() {
 		Children: children.NewHandler(childrenSvc),
 		Growth:   growth.NewHandler(growthSvc),
 		NutriLog: nutrilog.NewHandler(nutriSvc),
+		Menu:     menu.NewHandler(menuSvc),
 	})
 
 	srv := server.NewHTTPServer(cfg.AppPort, engine)
