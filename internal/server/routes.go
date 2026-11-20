@@ -9,6 +9,7 @@ import (
 	"github.com/Geazyz/geazy-backend/internal/modules/auth"
 	"github.com/Geazyz/geazy-backend/internal/modules/children"
 	"github.com/Geazyz/geazy-backend/internal/modules/growth"
+	"github.com/Geazyz/geazy-backend/internal/modules/menu"
 	"github.com/Geazyz/geazy-backend/internal/modules/nutrilog"
 	"github.com/Geazyz/geazy-backend/internal/ratelimit"
 	"github.com/gin-gonic/gin"
@@ -20,6 +21,7 @@ type Handlers struct {
 	Children *children.Handler
 	Growth   *growth.Handler
 	NutriLog *nutrilog.Handler
+	Menu     *menu.Handler
 }
 
 type RoutesConfig struct {
@@ -82,5 +84,13 @@ func RegisterRoutes(r *gin.Engine, cfg RoutesConfig, limiter *ratelimit.Limiter,
 		protected.GET("/children/:childId/nutrilog/history", h.NutriLog.History)
 		protected.PATCH("/nutrilog/:logId", h.NutriLog.UpdateLog)
 		protected.DELETE("/nutrilog/:logId", h.NutriLog.DeleteLog)
+
+		// G-Menu
+		protected.GET("/menu/ingredients", h.Menu.ListIngredients)
+		protected.GET("/children/:childId/menu/pantry", h.Menu.GetPantry)
+		protected.PUT("/children/:childId/menu/pantry", h.Menu.SavePantry)
+		protected.POST("/children/:childId/menu/recommend", middleware.RateLimit(limiter, "menu-recommend", 60, time.Hour, true), h.Menu.Recommend)
+		protected.GET("/menu/recipes/:recipeId", middleware.RateLimit(limiter, "recipe-detail", 60, time.Hour, true), h.Menu.GetRecipeDetail)
+		protected.POST("/children/:childId/menu/recipes/:recipeId/log", h.Menu.LogRecipe)
 	}
 }
