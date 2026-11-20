@@ -18,6 +18,7 @@ import (
 	"github.com/Geazyz/geazy-backend/internal/mailer"
 	"github.com/Geazyz/geazy-backend/internal/modules/auth"
 	"github.com/Geazyz/geazy-backend/internal/modules/children"
+	"github.com/Geazyz/geazy-backend/internal/modules/growth"
 	"github.com/Geazyz/geazy-backend/internal/ratelimit"
 	"github.com/Geazyz/geazy-backend/internal/server"
 )
@@ -100,6 +101,7 @@ func main() {
 		Redis:              rdb,
 	})
 	childrenSvc := children.NewService(queries)
+	growthSvc := growth.NewService(queries, store, cfg.EarlyWarningAIURL, cfg.EarlyWarningTimeout)
 
 	engine := server.NewEngine(cfg.AppEnv, cfg.CORSOrigins, cfg.TrustedProxies, cfg.AppEnv == "production", log)
 	server.RegisterRoutes(engine, server.RoutesConfig{
@@ -117,6 +119,7 @@ func main() {
 			FrontendURL:   cfg.FrontendURL,
 		}),
 		Children: children.NewHandler(childrenSvc),
+		Growth:   growth.NewHandler(growthSvc),
 	})
 
 	srv := server.NewHTTPServer(cfg.AppPort, engine)
