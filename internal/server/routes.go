@@ -8,6 +8,7 @@ import (
 	"github.com/Geazyz/geazy-backend/internal/middleware"
 	"github.com/Geazyz/geazy-backend/internal/modules/auth"
 	"github.com/Geazyz/geazy-backend/internal/modules/children"
+	"github.com/Geazyz/geazy-backend/internal/modules/growth"
 	"github.com/Geazyz/geazy-backend/internal/ratelimit"
 	"github.com/gin-gonic/gin"
 	"github.com/redis/go-redis/v9"
@@ -16,6 +17,7 @@ import (
 type Handlers struct {
 	Auth     *auth.Handler
 	Children *children.Handler
+	Growth   *growth.Handler
 }
 
 type RoutesConfig struct {
@@ -63,5 +65,11 @@ func RegisterRoutes(r *gin.Engine, cfg RoutesConfig, limiter *ratelimit.Limiter,
 		protected.GET("/children/:childId", h.Children.Get)
 		protected.PATCH("/children/:childId", h.Children.Update)
 		protected.DELETE("/children/:childId", h.Children.Delete)
+
+		// G-Growth
+		protected.POST("/children/:childId/growth", middleware.RateLimit(limiter, "growth-create", 60, time.Hour, true), h.Growth.Create)
+		protected.GET("/children/:childId/growth", h.Growth.List)
+		protected.PATCH("/growth/:recordId", h.Growth.Update)
+		protected.DELETE("/growth/:recordId", h.Growth.Delete)
 	}
 }
