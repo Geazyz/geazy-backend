@@ -14,6 +14,8 @@ import (
 	"github.com/Geazyz/geazy-backend/internal/ratelimit"
 	"github.com/gin-gonic/gin"
 	"github.com/redis/go-redis/v9"
+	swaggerFiles "github.com/swaggo/files"
+	ginSwagger "github.com/swaggo/gin-swagger"
 )
 
 type Handlers struct {
@@ -36,6 +38,9 @@ func RegisterRoutes(r *gin.Engine, cfg RoutesConfig, limiter *ratelimit.Limiter,
 	r.GET("/health", func(c *gin.Context) {
 		httpx.Success(c, http.StatusOK, gin.H{"status": "ok", "service": "geazy-backend"})
 	})
+	if cfg.EnableSwagger {
+		r.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
+	}
 
 	v1 := r.Group("/api/v1")
 

@@ -1,0 +1,1779 @@
+basePath: /
+definitions:
+  auth.AuthResponse:
+    properties:
+      access_token:
+        type: string
+      expires_in:
+        type: integer
+      user:
+        $ref: '#/definitions/auth.UserDTO'
+    type: object
+  auth.ChangePasswordRequest:
+    properties:
+      new_password:
+        maxLength: 128
+        minLength: 10
+        type: string
+      old_password:
+        maxLength: 128
+        type: string
+    required:
+    - new_password
+    - old_password
+    type: object
+  auth.ForgotPasswordRequest:
+    properties:
+      email:
+        maxLength: 254
+        type: string
+    required:
+    - email
+    type: object
+  auth.LoginRequest:
+    properties:
+      email:
+        maxLength: 254
+        type: string
+      password:
+        maxLength: 128
+        type: string
+    required:
+    - email
+    - password
+    type: object
+  auth.MessageResponse:
+    properties:
+      cooldown_seconds:
+        description: CooldownSeconds indicates how many seconds the client must wait
+          before requesting another OTP.
+        type: integer
+      dev_otp:
+        description: |-
+          DevOTP is only populated outside production when SMTP is not configured,
+          so the OTP flow can be tested locally without a mail server.
+        type: string
+      dev_reset_link:
+        description: |-
+          DevResetLink is only populated outside production when SMTP is not
+          configured (legacy link-based flow).
+        type: string
+      message:
+        type: string
+    type: object
+  auth.RefreshRequest:
+    properties:
+      refresh_token:
+        description: |-
+          RefreshToken is optional for browser clients (the HttpOnly cookie is
+          preferred) and supported for API clients that cannot use cookies.
+        maxLength: 512
+        type: string
+    type: object
+  auth.RegisterRequest:
+    properties:
+      display_name:
+        maxLength: 80
+        minLength: 2
+        type: string
+      email:
+        maxLength: 254
+        type: string
+      password:
+        maxLength: 128
+        minLength: 10
+        type: string
+    required:
+    - display_name
+    - email
+    - password
+    type: object
+  auth.ResendOTPRequest:
+    properties:
+      email:
+        maxLength: 254
+        type: string
+    required:
+    - email
+    type: object
+  auth.ResendVerificationRequest:
+    properties:
+      email:
+        maxLength: 254
+        type: string
+    required:
+    - email
+    type: object
+  auth.ResetPasswordRequest:
+    properties:
+      password:
+        maxLength: 128
+        minLength: 10
+        type: string
+      reset_token:
+        maxLength: 1024
+        minLength: 20
+        type: string
+      token:
+        maxLength: 1024
+        minLength: 20
+        type: string
+    required:
+    - password
+    type: object
+  auth.UserDTO:
+    properties:
+      avatar_url:
+        type: string
+      created_at:
+        type: string
+      display_name:
+        type: string
+      email:
+        type: string
+      email_verified:
+        type: boolean
+      id:
+        type: string
+      role:
+        type: string
+    type: object
+  auth.VerifyEmailRequest:
+    properties:
+      email:
+        maxLength: 254
+        type: string
+      otp:
+        type: string
+    required:
+    - email
+    - otp
+    type: object
+  auth.VerifyOTPRequest:
+    properties:
+      email:
+        maxLength: 254
+        type: string
+      otp:
+        type: string
+    required:
+    - email
+    - otp
+    type: object
+  children.ChildDTO:
+    properties:
+      age_days:
+        type: integer
+      age_group:
+        description: '"under_6m", "mpasi_6_24m", "over_24m"'
+        type: string
+      age_months:
+        type: integer
+      birth_date:
+        type: string
+      created_at:
+        type: string
+      gender:
+        type: string
+      id:
+        type: string
+      is_breastfeeding:
+        type: boolean
+      mpasi_eligible:
+        type: boolean
+      nickname:
+        type: string
+      updated_at:
+        type: string
+      user_id:
+        type: string
+    type: object
+  children.CreateChildRequest:
+    properties:
+      birth_date:
+        description: YYYY-MM-DD
+        type: string
+      gender:
+        enum:
+        - male
+        - female
+        type: string
+      is_breastfeeding:
+        type: boolean
+      nickname:
+        maxLength: 60
+        minLength: 1
+        type: string
+    required:
+    - birth_date
+    - gender
+    - nickname
+    type: object
+  children.UpdateChildRequest:
+    properties:
+      birth_date:
+        description: YYYY-MM-DD
+        type: string
+      gender:
+        enum:
+        - male
+        - female
+        type: string
+      is_breastfeeding:
+        type: boolean
+      nickname:
+        maxLength: 60
+        minLength: 1
+        type: string
+    required:
+    - birth_date
+    - gender
+    - nickname
+    type: object
+  datasets.HouseholdIngredient:
+    properties:
+      category:
+        type: string
+      display_name:
+        type: string
+      ingredient_key:
+        type: string
+      synonyms:
+        items:
+          type: string
+        type: array
+      tkpi_food_id:
+        type: string
+      tkpi_food_name:
+        type: string
+    type: object
+  datasets.Nutrients:
+    properties:
+      animal_protein_g:
+        type: number
+      calcium_mg:
+        type: number
+      carbs_g:
+        type: number
+      energy_kcal:
+        type: number
+      fat_g:
+        type: number
+      iron_mg:
+        type: number
+      protein_g:
+        type: number
+      vitamin_a_mcg:
+        type: number
+      vitamin_c_mg:
+        type: number
+      zinc_mg:
+        type: number
+    type: object
+  datasets.RecipeIngredient:
+    properties:
+      amount_urt:
+        type: string
+      display_name:
+        type: string
+      grams:
+        type: number
+      ingredient_key:
+        type: string
+      tkpi_food_id:
+        type: string
+      urt_unit:
+        type: string
+    type: object
+  datasets.TKPIFood:
+    properties:
+      calcium_mg:
+        type: number
+      carbs_g:
+        type: number
+      category:
+        type: string
+      category_normalized:
+        type: string
+      energy_kcal:
+        type: number
+      fat_g:
+        type: number
+      fiber_g:
+        type: number
+      food_id:
+        type: string
+      food_type:
+        description: '"Mentah" / "Olahan"'
+        type: string
+      iron_mg:
+        type: number
+      latin_name:
+        type: string
+      legacy_overlay:
+        items:
+          type: string
+        type: array
+      name:
+        type: string
+      name_normalized:
+        type: string
+      protein_g:
+        type: number
+      protein_source:
+        type: string
+      unit_basis:
+        type: string
+      vitamin_a_mcg:
+        type: number
+      vitamin_c_mg:
+        type: number
+      zinc_mg:
+        type: number
+    type: object
+  growth.CreateGrowthRequest:
+    properties:
+      height_cm:
+        maximum: 140
+        minimum: 25
+        type: number
+      measured_at:
+        description: YYYY-MM-DD
+        type: string
+      weight_kg:
+        maximum: 40
+        minimum: 0.5
+        type: number
+    required:
+    - height_cm
+    - measured_at
+    - weight_kg
+    type: object
+  growth.GrowthRecordDTO:
+    properties:
+      age_days:
+        type: integer
+      age_months:
+        type: integer
+      child_id:
+        type: string
+      created_at:
+        type: string
+      disclaimer:
+        type: string
+      height_cm:
+        type: number
+      id:
+        type: string
+      measured_at:
+        type: string
+      risk_level:
+        description: GREEN | YELLOW | RED
+        type: string
+      risk_reasons:
+        items:
+          type: string
+        type: array
+      risk_source:
+        description: ds_model | rule_2t_fallback | single_record
+        type: string
+      stunting_status:
+        type: string
+      summary_sentence:
+        type: string
+      underweight_status:
+        type: string
+      wasting_status:
+        type: string
+      weight_kg:
+        type: number
+      z_bbtb:
+        type: number
+      z_bbu:
+        type: number
+      z_tbu:
+        type: number
+    type: object
+  growth.UpdateGrowthRequest:
+    properties:
+      height_cm:
+        maximum: 140
+        minimum: 25
+        type: number
+      measured_at:
+        type: string
+      weight_kg:
+        maximum: 40
+        minimum: 0.5
+        type: number
+    required:
+    - height_cm
+    - measured_at
+    - weight_kg
+    type: object
+  httpx.ErrorDetail:
+    properties:
+      code:
+        type: string
+      details:
+        items:
+          $ref: '#/definitions/httpx.FieldError'
+        type: array
+      message:
+        type: string
+    type: object
+  httpx.FieldError:
+    properties:
+      field:
+        type: string
+      message:
+        type: string
+      tag:
+        type: string
+      value:
+        type: string
+    type: object
+  httpx.Meta:
+    properties:
+      limit:
+        type: integer
+      page:
+        type: integer
+      total_items:
+        type: integer
+      total_pages:
+        type: integer
+    type: object
+  httpx.WebResponse:
+    properties:
+      data: {}
+      error:
+        $ref: '#/definitions/httpx.ErrorDetail'
+      meta:
+        $ref: '#/definitions/httpx.Meta'
+      request_id:
+        type: string
+      success:
+        type: boolean
+    type: object
+  menu.LogRecipeRequest:
+    properties:
+      logged_date:
+        description: YYYY-MM-DD, defaults to today
+        type: string
+      meal_time:
+        enum:
+        - pagi
+        - siang
+        - sore
+        - malam
+        - snack
+        type: string
+      portion:
+        description: 1.0 = full recipe
+        maximum: 3
+        type: number
+    required:
+    - meal_time
+    type: object
+  menu.RecipeDetailDTO:
+    properties:
+      base_nutrients:
+        $ref: '#/definitions/datasets.Nutrients'
+      disclaimer:
+        type: string
+      ingredients:
+        items:
+          $ref: '#/definitions/datasets.RecipeIngredient'
+        type: array
+      max_age_months:
+        type: integer
+      meal_type:
+        type: string
+      min_age_months:
+        type: integer
+      recipe_id:
+        type: string
+      steps:
+        items:
+          type: string
+        type: array
+      steps_source:
+        description: '"groq" | "base_dataset"'
+        type: string
+      tags:
+        items:
+          type: string
+        type: array
+      texture_code:
+        type: string
+      texture_label:
+        type: string
+      title:
+        type: string
+    type: object
+  menu.RecommendMenuRequest:
+    properties:
+      date:
+        description: YYYY-MM-DD, defaults to today
+        type: string
+      ingredient_keys:
+        items:
+          type: string
+        maxItems: 100
+        type: array
+      meal_type:
+        enum:
+        - utama
+        - snack
+        - all
+        type: string
+    type: object
+  menu.RecommendMenuResponse:
+    properties:
+      age_months:
+        type: integer
+      disclaimer:
+        type: string
+      growth_risk_level:
+        type: string
+      low_nutrients:
+        items:
+          type: string
+        type: array
+      priority_boosted:
+        type: boolean
+      recommendations:
+        items:
+          $ref: '#/definitions/menu.RecommendedRecipeDTO'
+        type: array
+      suggested_add_ons:
+        items:
+          type: string
+        type: array
+    type: object
+  menu.RecommendedRecipeDTO:
+    properties:
+      base_nutrients:
+        $ref: '#/definitions/datasets.Nutrients'
+      gap_closed_percent:
+        type: number
+      ingredients:
+        items:
+          $ref: '#/definitions/datasets.RecipeIngredient'
+        type: array
+      matched_ingredients:
+        items:
+          type: string
+        type: array
+      max_age_months:
+        type: integer
+      meal_type:
+        type: string
+      min_age_months:
+        type: integer
+      missing_ingredients:
+        items:
+          type: string
+        type: array
+      recipe_id:
+        type: string
+      score:
+        type: number
+      tags:
+        items:
+          type: string
+        type: array
+      texture:
+        type: string
+      title:
+        type: string
+    type: object
+  menu.SavePantryRequest:
+    properties:
+      ingredient_keys:
+        items:
+          type: string
+        maxItems: 100
+        type: array
+    type: object
+  nutrilog.CreateFoodLogRequest:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/nutrilog.FoodLogItem'
+        minItems: 1
+        type: array
+      logged_date:
+        description: YYYY-MM-DD
+        type: string
+      meal_time:
+        enum:
+        - pagi
+        - siang
+        - sore
+        - malam
+        - snack
+        type: string
+      raw_text:
+        type: string
+    required:
+    - items
+    - logged_date
+    - meal_time
+    type: object
+  nutrilog.DailySummaryDTO:
+    properties:
+      age_months:
+        type: integer
+      child_id:
+        type: string
+      date:
+        type: string
+      disclaimer:
+        type: string
+      is_breastfeeding:
+        type: boolean
+      logs:
+        items:
+          $ref: '#/definitions/nutrilog.FoodLogDTO'
+        type: array
+      logs_count:
+        type: integer
+      low_nutrients:
+        items:
+          type: string
+        type: array
+      progress:
+        items:
+          $ref: '#/definitions/nutrilog.NutrientProgress'
+        type: array
+      target_label:
+        type: string
+    type: object
+  nutrilog.FoodLogDTO:
+    properties:
+      child_id:
+        type: string
+      created_at:
+        type: string
+      id:
+        type: string
+      items:
+        items:
+          $ref: '#/definitions/nutrilog.FoodLogItem'
+        type: array
+      logged_date:
+        type: string
+      meal_time:
+        type: string
+      raw_text:
+        type: string
+      total_nutrients:
+        $ref: '#/definitions/datasets.Nutrients'
+    type: object
+  nutrilog.FoodLogItem:
+    properties:
+      amount:
+        type: number
+      grams:
+        type: number
+      input_name:
+        type: string
+      nutrients:
+        $ref: '#/definitions/datasets.Nutrients'
+      tkpi_food_id:
+        type: string
+      tkpi_food_name:
+        type: string
+      unit:
+        type: string
+    required:
+    - amount
+    - grams
+    - tkpi_food_id
+    - unit
+    type: object
+  nutrilog.NutrientProgress:
+    properties:
+      consumed:
+        type: number
+      deficit:
+        type: number
+      is_low:
+        type: boolean
+      key:
+        type: string
+      label:
+        type: string
+      percentage:
+        type: number
+      target:
+        type: number
+      unit:
+        type: string
+    type: object
+  nutrilog.ParseFoodRequest:
+    properties:
+      text:
+        maxLength: 500
+        minLength: 2
+        type: string
+    required:
+    - text
+    type: object
+  nutrilog.ParseFoodResponse:
+    properties:
+      disclaimer:
+        type: string
+      items:
+        items:
+          $ref: '#/definitions/nutrilog.FoodLogItem'
+        type: array
+      parser_used:
+        description: '"groq" | "fallback_rule"'
+        type: string
+      raw_text:
+        type: string
+      total:
+        $ref: '#/definitions/datasets.Nutrients'
+    type: object
+  nutrilog.UpdateFoodLogRequest:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/nutrilog.FoodLogItem'
+        minItems: 1
+        type: array
+      meal_time:
+        enum:
+        - pagi
+        - siang
+        - sore
+        - malam
+        - snack
+        type: string
+      raw_text:
+        type: string
+    required:
+    - items
+    - meal_time
+    type: object
+info:
+  contact: {}
+  description: Asisten gizi harian & pencegahan stunting untuk anak usia 6–24 bulan
+    (G-Growth, G-NutriLog, G-Menu).
+  title: Geazy Backend API
+  version: "1.0"
+paths:
+  /api/v1/auth/change-password:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Current and new password
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/auth.ChangePasswordRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.WebResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/auth.MessageResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+      security:
+      - BearerAuth: []
+      summary: Change password for logged-in user with old password
+      tags:
+      - Auth
+  /api/v1/auth/forgot-password:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Account email
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/auth.ForgotPasswordRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.WebResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/auth.MessageResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+      summary: Request a 5-digit password reset OTP by email
+      tags:
+      - Auth
+  /api/v1/auth/google/callback:
+    get:
+      parameters:
+      - description: Authorization code
+        in: query
+        name: code
+        type: string
+      - description: OAuth state
+        in: query
+        name: state
+        type: string
+      - description: Provider error
+        in: query
+        name: error
+        type: string
+      responses:
+        "302":
+          description: Found
+      summary: Google OAuth callback
+      tags:
+      - Auth
+  /api/v1/auth/google/start:
+    get:
+      responses:
+        "302":
+          description: Found
+      summary: Start Google OAuth (PKCE + state)
+      tags:
+      - Auth
+  /api/v1/auth/login:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Login payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/auth.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.WebResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/auth.AuthResponse'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+      summary: Authenticate user and issue access + refresh tokens
+      tags:
+      - Auth
+  /api/v1/auth/logout:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Optional refresh token for non-browser clients
+        in: body
+        name: request
+        schema:
+          $ref: '#/definitions/auth.RefreshRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+      summary: Revoke the current refresh token and clear its cookie
+      tags:
+      - Auth
+  /api/v1/auth/me:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.WebResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/auth.UserDTO'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+      security:
+      - BearerAuth: []
+      summary: Get current authenticated user profile
+      tags:
+      - Auth
+  /api/v1/auth/refresh:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Optional refresh token for non-browser clients
+        in: body
+        name: request
+        schema:
+          $ref: '#/definitions/auth.RefreshRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.WebResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/auth.AuthResponse'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+      summary: Rotate refresh token and issue new access token
+      tags:
+      - Auth
+  /api/v1/auth/register:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Registration payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/auth.RegisterRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.WebResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/auth.AuthResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+      summary: Register a parent account
+      tags:
+      - Auth
+  /api/v1/auth/resend-otp:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Account email
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/auth.ResendOTPRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.WebResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/auth.MessageResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+      summary: Resend 5-digit OTP code for password reset with cooldown enforcement
+      tags:
+      - Auth
+  /api/v1/auth/resend-verification:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Email payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/auth.ResendVerificationRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.WebResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/auth.MessageResponse'
+              type: object
+      summary: Resend account verification OTP
+      tags:
+      - Auth
+  /api/v1/auth/reset-password:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Reset token and new password
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/auth.ResetPasswordRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.WebResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/auth.MessageResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+      summary: Set a new password using a single-use reset token
+      tags:
+      - Auth
+  /api/v1/auth/verify-email:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Verification payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/auth.VerifyEmailRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.WebResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/auth.AuthResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+      summary: Verify user email using 5-digit OTP
+      tags:
+      - Auth
+  /api/v1/auth/verify-otp:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Email and 5-digit OTP code
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/auth.VerifyOTPRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.WebResponse'
+            - properties:
+                data:
+                  type: object
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+      summary: Verify 5-digit OTP code for password reset
+      tags:
+      - Auth
+  /api/v1/children:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.WebResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/children.ChildDTO'
+                  type: array
+              type: object
+      security:
+      - BearerAuth: []
+      summary: List child profiles for current user
+      tags:
+      - Children
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Child profile payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/children.CreateChildRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.WebResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/children.ChildDTO'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+      security:
+      - BearerAuth: []
+      summary: Create a child profile
+      tags:
+      - Children
+  /api/v1/children/{childId}:
+    delete:
+      parameters:
+      - description: Child UUID
+        in: path
+        name: childId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete child profile
+      tags:
+      - Children
+    get:
+      parameters:
+      - description: Child UUID
+        in: path
+        name: childId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.WebResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/children.ChildDTO'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+      security:
+      - BearerAuth: []
+      summary: Get child profile by ID
+      tags:
+      - Children
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: Child UUID
+        in: path
+        name: childId
+        required: true
+        type: string
+      - description: Child update payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/children.UpdateChildRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.WebResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/children.ChildDTO'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Update child profile
+      tags:
+      - Children
+  /api/v1/children/{childId}/growth:
+    get:
+      parameters:
+      - description: Child UUID
+        in: path
+        name: childId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.WebResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/growth.GrowthRecordDTO'
+                  type: array
+              type: object
+      security:
+      - BearerAuth: []
+      summary: List growth records for a child
+      tags:
+      - G-Growth
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Child UUID
+        in: path
+        name: childId
+        required: true
+        type: string
+      - description: Measurement payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/growth.CreateGrowthRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.WebResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/growth.GrowthRecordDTO'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Record growth measurement and compute WHO Z-scores + early warning
+      tags:
+      - G-Growth
+  /api/v1/children/{childId}/menu/pantry:
+    get:
+      parameters:
+      - description: Child UUID
+        in: path
+        name: childId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+      security:
+      - BearerAuth: []
+      summary: Get saved household pantry ingredient keys for a child
+      tags:
+      - G-Menu
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Child UUID
+        in: path
+        name: childId
+        required: true
+        type: string
+      - description: Ingredient keys
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/menu.SavePantryRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+      security:
+      - BearerAuth: []
+      summary: Save available household ingredient keys for a child
+      tags:
+      - G-Menu
+  /api/v1/children/{childId}/menu/recipes/{recipeId}/log:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Child UUID
+        in: path
+        name: childId
+        required: true
+        type: string
+      - description: Recipe ID
+        in: path
+        name: recipeId
+        required: true
+        type: string
+      - description: Portion & meal time
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/menu.LogRecipeRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.WebResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/nutrilog.FoodLogDTO'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Mark recommended recipe as cooked/given and record it into G-NutriLog
+      tags:
+      - G-Menu
+  /api/v1/children/{childId}/menu/recommend:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Child UUID
+        in: path
+        name: childId
+        required: true
+        type: string
+      - description: Pantry & meal type filter
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/menu.RecommendMenuRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.WebResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/menu.RecommendMenuResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Recommend top 3 age-safe MPASI menus closing today's nutrient gaps
+      tags:
+      - G-Menu
+  /api/v1/children/{childId}/nutrilog:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Child UUID
+        in: path
+        name: childId
+        required: true
+        type: string
+      - description: Confirmed food log
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/nutrilog.CreateFoodLogRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.WebResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/nutrilog.FoodLogDTO'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Save confirmed food log items and compute deterministic TKPI nutrients
+      tags:
+      - G-NutriLog
+  /api/v1/children/{childId}/nutrilog/history:
+    get:
+      parameters:
+      - description: Child UUID
+        in: path
+        name: childId
+        required: true
+        type: string
+      - description: Max logs (default 30)
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.WebResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/nutrilog.FoodLogDTO'
+                  type: array
+              type: object
+      security:
+      - BearerAuth: []
+      summary: List recent food logs for a child
+      tags:
+      - G-NutriLog
+  /api/v1/children/{childId}/nutrilog/summary:
+    get:
+      parameters:
+      - description: Child UUID
+        in: path
+        name: childId
+        required: true
+        type: string
+      - description: Date YYYY-MM-DD (default today)
+        in: query
+        name: date
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.WebResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/nutrilog.DailySummaryDTO'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Get daily nutrition intake vs AKG target and nutrient gaps
+      tags:
+      - G-NutriLog
+  /api/v1/foods/search:
+    get:
+      parameters:
+      - description: Search keyword
+        in: query
+        name: q
+        required: true
+        type: string
+      - description: Max results (default 15)
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.WebResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/datasets.TKPIFood'
+                  type: array
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Search TKPI food composition database manually
+      tags:
+      - G-NutriLog
+  /api/v1/growth/{recordId}:
+    delete:
+      parameters:
+      - description: Growth Record UUID
+        in: path
+        name: recordId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete a growth record
+      tags:
+      - G-Growth
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: Growth Record UUID
+        in: path
+        name: recordId
+        required: true
+        type: string
+      - description: Updated measurement
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/growth.UpdateGrowthRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.WebResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/growth.GrowthRecordDTO'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Update a growth record and recalculate Z-scores
+      tags:
+      - G-Growth
+  /api/v1/menu/ingredients:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.WebResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/datasets.HouseholdIngredient'
+                  type: array
+              type: object
+      security:
+      - BearerAuth: []
+      summary: List common household MPASI ingredients for G-Menu checklist
+      tags:
+      - G-Menu
+  /api/v1/menu/recipes/{recipeId}:
+    get:
+      parameters:
+      - description: Recipe ID (e.g. mpasi_001)
+        in: path
+        name: recipeId
+        required: true
+        type: string
+      - description: Optional Child UUID for age-safety & texture
+        in: query
+        name: child_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.WebResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/menu.RecipeDetailDTO'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Get MPASI recipe detail with age-appropriate steps (Groq) and TKPI
+        nutrients
+      tags:
+      - G-Menu
+  /api/v1/nutrilog/{logId}:
+    delete:
+      parameters:
+      - description: Food Log UUID
+        in: path
+        name: logId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete a food log entry
+      tags:
+      - G-NutriLog
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: Food Log UUID
+        in: path
+        name: logId
+        required: true
+        type: string
+      - description: Updated food log
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/nutrilog.UpdateFoodLogRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.WebResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/nutrilog.FoodLogDTO'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Update an existing food log and recalculate TKPI nutrients
+      tags:
+      - G-NutriLog
+  /api/v1/nutrilog/parse:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Free-text meal description
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/nutrilog.ParseFoodRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.WebResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/nutrilog.ParseFoodResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Parse free-text meal note into TKPI items + URT grams using Groq LLM
+      tags:
+      - G-NutriLog
+securityDefinitions:
+  BearerAuth:
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"
