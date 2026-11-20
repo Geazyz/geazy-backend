@@ -1,0 +1,114 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-geazy_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-geazy_secure_db_pass_2026}
+      POSTGRES_DB: ${POSTGRES_DB:-geazy}
+    volumes:
+      - geazy_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-geazy_user} -d ${POSTGRES_DB:-geazy}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - geazy_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:v1.34.0
+    restart: unless-stopped
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: "1"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "1"
+    ports:
+      - "8025:8025"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8025/livez"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  migrate:
+    image: migrate/migrate:v4.18.2
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ../sql/migrations:/migrations
+    command:
+      - "-path=/migrations"
+      - "-database=postgres://${POSTGRES_USER:-geazy_user}:${POSTGRES_PASSWORD:-geazy_secure_db_pass_2026}@postgres:5432/${POSTGRES_DB:-geazy}?sslmode=disable"
+      - "up"
+
+  backend:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      APP_ENV: staging
+      APP_PORT: 8080
+      DATABASE_URL: postgres://${POSTGRES_USER:-geazy_user}:${POSTGRES_PASSWORD:-geazy_secure_db_pass_2026}@postgres:5432/${POSTGRES_DB:-geazy}?sslmode=disable
+      REDIS_URL: redis://redis:6379/0
+      DATASETS_DIR: data/datasets
+      JWT_SECRET: ${JWT_SECRET:-geazy-staging-jwt-secret-min-32-characters-key}
+      JWT_EXPIRY: 15m
+      JWT_ISSUER: geazy-api
+      JWT_AUDIENCE: geazy-web
+      REFRESH_TOKEN_EXPIRY: 168h
+      RESET_TOKEN_EXPIRY: 30m
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost,http://localhost:5173,https://${STAGING_DOMAIN:-localhost}}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      COOKIE_SAME_SITE: lax
+      ENABLE_SWAGGER: "true"
+      # Groq AI for natural language meal parsing
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: llama-3.3-70b-versatile
+      # Email SMTP (defaults to internal Mailpit container)
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-Geazy <no-reply@geazy.local>}
+      SMTP_TLS: ${SMTP_TLS:-none}
+      # Google OAuth
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_REDIRECT_URL: ${GOOGLE_REDIRECT_URL:-http://localhost/api/v1/auth/google/callback}
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build:
+      context: ../../geazy-frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: /api/v1
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${HTTP_PORT:-80}:80"
+
+volumes:
+  geazy_pgdata:
+  geazy_redisdata:
