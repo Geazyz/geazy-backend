@@ -17,6 +17,7 @@ import (
 	"github.com/Geazyz/geazy-backend/internal/logger"
 	"github.com/Geazyz/geazy-backend/internal/mailer"
 	"github.com/Geazyz/geazy-backend/internal/modules/auth"
+	"github.com/Geazyz/geazy-backend/internal/modules/children"
 	"github.com/Geazyz/geazy-backend/internal/ratelimit"
 	"github.com/Geazyz/geazy-backend/internal/server"
 )
@@ -98,6 +99,7 @@ func main() {
 		Pool:               pool,
 		Redis:              rdb,
 	})
+	childrenSvc := children.NewService(queries)
 
 	engine := server.NewEngine(cfg.AppEnv, cfg.CORSOrigins, cfg.TrustedProxies, cfg.AppEnv == "production", log)
 	server.RegisterRoutes(engine, server.RoutesConfig{
@@ -114,6 +116,7 @@ func main() {
 			RefreshExpiry: cfg.RefreshTokenExpiry,
 			FrontendURL:   cfg.FrontendURL,
 		}),
+		Children: children.NewHandler(childrenSvc),
 	})
 
 	srv := server.NewHTTPServer(cfg.AppPort, engine)

@@ -7,13 +7,15 @@ import (
 	"github.com/Geazyz/geazy-backend/internal/httpx"
 	"github.com/Geazyz/geazy-backend/internal/middleware"
 	"github.com/Geazyz/geazy-backend/internal/modules/auth"
+	"github.com/Geazyz/geazy-backend/internal/modules/children"
 	"github.com/Geazyz/geazy-backend/internal/ratelimit"
 	"github.com/gin-gonic/gin"
 	"github.com/redis/go-redis/v9"
 )
 
 type Handlers struct {
-	Auth *auth.Handler
+	Auth     *auth.Handler
+	Children *children.Handler
 }
 
 type RoutesConfig struct {
@@ -54,5 +56,12 @@ func RegisterRoutes(r *gin.Engine, cfg RoutesConfig, limiter *ratelimit.Limiter,
 	{
 		protected.GET("/auth/me", h.Auth.Me)
 		protected.POST("/auth/change-password", middleware.RateLimit(limiter, "change-password", 10, time.Hour, true), h.Auth.ChangePassword)
+
+		// Children
+		protected.POST("/children", middleware.RateLimit(limiter, "child-create", 30, time.Hour, true), h.Children.Create)
+		protected.GET("/children", h.Children.List)
+		protected.GET("/children/:childId", h.Children.Get)
+		protected.PATCH("/children/:childId", h.Children.Update)
+		protected.DELETE("/children/:childId", h.Children.Delete)
 	}
 }
