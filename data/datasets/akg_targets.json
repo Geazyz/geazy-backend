@@ -1,0 +1,169 @@
+{
+  "source": "Permenkes RI No. 28 Tahun 2019 (AKG) & WHO/IDAI Complementary Feeding Guidelines",
+  "notes": "When is_breastfeeding=true for 6-23 months, targets represent MPASI-only needs (total AKG minus average breastmilk contribution).",
+  "brackets": [
+    {
+      "id": "0_5_months",
+      "label": "0–5 bulan (ASI Eksklusif)",
+      "min_age_months": 0,
+      "max_age_months": 5,
+      "mpasi_allowed": false,
+      "total_akg": {
+        "energy_kcal": 550,
+        "protein_g": 9,
+        "animal_protein_min_g": 0,
+        "fat_g": 31,
+        "carbs_g": 59,
+        "iron_mg": 0.3,
+        "zinc_mg": 1.1,
+        "calcium_mg": 200,
+        "vitamin_a_mcg": 375,
+        "vitamin_c_mg": 40
+      },
+      "mpasi_target_if_breastfed": {
+        "energy_kcal": 0,
+        "protein_g": 0,
+        "animal_protein_min_g": 0,
+        "fat_g": 0,
+        "carbs_g": 0,
+        "iron_mg": 0,
+        "zinc_mg": 0,
+        "calcium_mg": 0,
+        "vitamin_a_mcg": 0,
+        "vitamin_c_mg": 0
+      }
+    },
+    {
+      "id": "6_8_months",
+      "label": "6–8 bulan (MPASI Lumatan/Saring)",
+      "min_age_months": 6,
+      "max_age_months": 8,
+      "mpasi_allowed": true,
+      "meal_frequency": "2–3x makan utama + 1–2x selingan",
+      "portion_per_meal_sdm": "2–3 sdm bertahap hingga 125 ml (1/2 mangkuk)",
+      "total_akg": {
+        "energy_kcal": 800,
+        "protein_g": 15,
+        "animal_protein_min_g": 6,
+        "fat_g": 35,
+        "carbs_g": 105,
+        "iron_mg": 11.0,
+        "zinc_mg": 3.0,
+        "calcium_mg": 270,
+        "vitamin_a_mcg": 400,
+        "vitamin_c_mg": 50
+      },
+      "mpasi_target_if_breastfed": {
+        "energy_kcal": 200,
+        "protein_g": 6.0,
+        "animal_protein_min_g": 3.0,
+        "fat_g": 8.0,
+        "carbs_g": 26.0,
+        "iron_mg": 10.8,
+        "zinc_mg": 2.4,
+        "calcium_mg": 120,
+        "vitamin_a_mcg": 150,
+        "vitamin_c_mg": 20
+      }
+    },
+    {
+      "id": "9_11_months",
+      "label": "9–11 bulan (MPASI Cincang Halus)",
+      "min_age_months": 9,
+      "max_age_months": 11,
+      "mpasi_allowed": true,
+      "meal_frequency": "3–4x makan utama + 1–2x selingan",
+      "portion_per_meal_sdm": "125–200 ml (1/2–3/4 mangkuk 250 ml)",
+      "total_akg": {
+        "energy_kcal": 800,
+        "protein_g": 15,
+        "animal_protein_min_g": 7.5,
+        "fat_g": 35,
+        "carbs_g": 105,
+        "iron_mg": 11.0,
+        "zinc_mg": 3.0,
+        "calcium_mg": 270,
+        "vitamin_a_mcg": 400,
+        "vitamin_c_mg": 50
+      },
+      "mpasi_target_if_breastfed": {
+        "energy_kcal": 300,
+        "protein_g": 8.0,
+        "animal_protein_min_g": 4.0,
+        "fat_g": 12.0,
+        "carbs_g": 40.0,
+        "iron_mg": 10.8,
+        "zinc_mg": 2.5,
+        "calcium_mg": 140,
+        "vitamin_a_mcg": 180,
+        "vitamin_c_mg": 25
+      }
+    },
+    {
+      "id": "12_23_months",
+      "label": "12–23 bulan (Makanan Keluarga)",
+      "min_age_months": 12,
+      "max_age_months": 23,
+      "mpasi_allowed": true,
+      "meal_frequency": "3–4x makan utama + 1–2x selingan",
+      "portion_per_meal_sdm": "200–250 ml (3/4–1 mangkuk penuh)",
+      "total_akg": {
+        "energy_kcal": 1350,
+        "protein_g": 20,
+        "animal_protein_min_g": 10,
+        "fat_g": 45,
+        "carbs_g": 215,
+        "iron_mg": 7.0,
+        "zinc_mg": 3.0,
+        "calcium_mg": 650,
+        "vitamin_a_mcg": 400,
+        "vitamin_c_mg": 40
+      },
+      "mpasi_target_if_breastfed": {
+        "energy_kcal": 550,
+        "protein_g": 14.0,
+        "animal_protein_min_g": 7.0,
+        "fat_g": 20.0,
+        "carbs_g": 78.0,
+        "iron_mg": 6.8,
+        "zinc_mg": 2.5,
+        "calcium_mg": 450,
+        "vitamin_a_mcg": 220,
+        "vitamin_c_mg": 25
+      }
+    },
+    {
+      "id": "24_59_months",
+      "label": "24–59 bulan (Balita)",
+      "min_age_months": 24,
+      "max_age_months": 59,
+      "mpasi_allowed": true,
+      "meal_frequency": "3x makan utama + 2x selingan",
+      "portion_per_meal_sdm": "1 piring/mangkuk anak",
+      "total_akg": {
+        "energy_kcal": 1400,
+        "protein_g": 25,
+        "animal_protein_min_g": 12,
+        "fat_g": 50,
+        "carbs_g": 220,
+        "iron_mg": 10.0,
+        "zinc_mg": 5.0,
+        "calcium_mg": 1000,
+        "vitamin_a_mcg": 450,
+        "vitamin_c_mg": 45
+      },
+      "mpasi_target_if_breastfed": {
+        "energy_kcal": 1100,
+        "protein_g": 22.0,
+        "animal_protein_min_g": 10.0,
+        "fat_g": 40.0,
+        "carbs_g": 165.0,
+        "iron_mg": 9.8,
+        "zinc_mg": 4.5,
+        "calcium_mg": 850,
+        "vitamin_a_mcg": 350,
+        "vitamin_c_mg": 35
+      }
+    }
+  ]
+}

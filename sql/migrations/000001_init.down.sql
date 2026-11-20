@@ -1,0 +1,5 @@
+DROP TABLE IF EXISTS household_pantries;
+DROP TABLE IF EXISTS food_logs;
+DROP TABLE IF EXISTS growth_records;
+DROP TABLE IF EXISTS children;
+DROP TABLE IF EXISTS users;
