@@ -6,20 +6,21 @@ Seluruh angka gizi dan status pertumbuhan dihitung secara deterministik mengguna
 
 ---
 
-## 1. Sumber Resmi & Dataset Otoritatif
+## 1. Sumber Resmi & Regulasi Otoritatif
 
-Seluruh dataset rujukan terverifikasi dan dapat diakses publik melalui tautan resmi berikut:
+Seluruh dataset rujukan terverifikasi dan dapat diakses publik melalui tautan resmi beserta nomor halaman rujukan:
 
-| Standar / Dataset | Penerbit Resmi & Regulasi | Penjelasan & Penggunaan | Link Sumber Langsung |
+| Standar / Regulasi | Penerbit Resmi | Penjelasan & Rujukan Halaman | Link Sumber Terverifikasi |
 | :--- | :--- | :--- | :--- |
-| WHO Child Growth Standards (2006) | World Health Organization (WHO) | Tabel parameter LMS (Lambda-Mu-Sigma) untuk perhitungan Z-Score TB/U, BB/TB, dan BB/U pada modul G-Growth. | [WHO Growth Standards](https://www.who.int/tools/child-growth-standards/standards) |
-| Standar Antropometri Anak | Permenkes RI No. 2 Tahun 2020 | Ambang batas klasifikasi status gizi (stunting, wasting, underweight, gizi baik). | [Permenkes No. 2 Tahun 2020 (JDIH BPK)](https://peraturan.bpk.go.id/Details/152505/permenkes-no-2-tahun-2020) |
-| Algoritma Peringatan Dini 2T | Kementerian Kesehatan RI (Buku KIA) | Algoritma rule-based deteksi dini gagal tumbuh jika berat badan tidak naik 2 kali berturut-turut di Posyandu. | [Buku KIA Kemenkes RI](https://kemkes.go.id) |
-| Tabel Komposisi Pangan Indonesia (TKPI) | Kementerian Kesehatan RI | Database komposisi nutrisi 5.288 item pangan per 100g bagian dapat dimakan (BDD) untuk modul G-NutriLog dan G-Menu. | [Panganku Kemenkes RI](https://www.panganku.org/id-ID/semua_nutrisi) |
-| Angka Kecukupan Gizi (AKG) | Permenkes RI No. 28 Tahun 2019 | Target kebutuhan 10 zat gizi harian anak berdasarkan kelompok usia dan status ASI eksklusif / non-ASI. | [Permenkes No. 28 Tahun 2019 (JDIH BPK)](https://peraturan.bpk.go.id/Details/138621/permenkes-no-28-tahun-2019) |
-| Pedoman Ukuran Rumah Tangga (URT) | Permenkes RI No. 41 Tahun 2014 | Rasio konversi takaran rumah tangga (sdm, sdt, butir, potong) ke gram terstandar pada modul G-NutriLog. | [Permenkes No. 41 Tahun 2014 (JDIH BPK)](https://peraturan.bpk.go.id/Details/119080/permenkes-no-41-tahun-2014) |
-| Resep MPASI Pangan Lokal | Kementerian Kesehatan RI | Buku Petunjuk Teknis Pemberian Makanan Tambahan (PMT) berbahan pangan lokal kaya protein hewani untuk balita. | [Buku Menu MPASI Kemenkes (PDF Langsung)](https://eprints.poltekkesadisutjipto.ac.id/id/eprint/1953/1/Share%20Buku%20Menu%20Makanan%20Lokal.pdf) |
-| Standar Tekstur & Bahan MPASI | IDAI & WHO (2023) | Panduan tekstur MPASI per usia (lumat, cincang, keluarga) serta larangan madu dan susu sapi murni sebelum 12 bulan. | [Panduan MPASI IDAI](https://www.idai.or.id/artikel/klinik/asi/pemberian-makanan-pendamping-air-susu-ibu-mpasi) / [WHO Guidelines (2023)](https://www.who.int/publications/i/item/9789240081864) |
+| WHO Child Growth Standards (2006) | World Health Organization (WHO) | Parameter LMS (Lambda-Mu-Sigma) dan formula restricted LMS / tail adjustment (|Z| > 3 SD) pada Halaman 301-304 Technical Report. | [WHO Standards](https://www.who.int/tools/child-growth-standards/standards) / [Technical Report WHO (Hal. 301-304)](https://www.who.int/publications/i/item/924154693X) |
+| Standar Antropometri Anak | Permenkes RI No. 2 Tahun 2020 | Ambang batas Z-Score TB/U, BB/TB, BB/U, IMT/U dan klasifikasi status gizi balita pada Halaman 5-7 (Lampiran I). | [Permenkes No. 2 Tahun 2020 (JDIH BPK)](https://peraturan.bpk.go.id/Details/152505/permenkes-no-2-tahun-2020) |
+| Definisi Balita 2T & Rujukan Puskesmas | Permenkes RI No. 14 Tahun 2019 | Definisi operasional balita 2T (tidak naik berat badan dua kali berturut-turut) dan kewajiban konfirmasi serta rujukan pada Halaman 47 (Indikator 11). | [Permenkes No. 14 Tahun 2019 (PDF Kemenkes)](https://keslan.kemkes.go.id/unduhan/fileunduhan_1658478391_486124.pdf) |
+| PNPK Tata Laksana Stunting | Kepmenkes RI No. HK.01.07/MENKES/1928/2022 | Algoritma deteksi dini weight faltering, pemantauan kurva pertumbuhan, dan rujukan kasus 2T pada Halaman 13-14 dan Halaman 30. | [KMK No. HK.01.07/MENKES/1928/2022 (JDIH BPK)](https://peraturan.bpk.go.id/Details/280046/keputusan-menkes-no-hk0107menkes19282022) / [PDF Kepmenkes (Hal. 13-14, 30)](https://peraturan.bpk.go.id/Download/338789/Kepmenkes%20HK%2001.07-1928%20-%202022.pdf) |
+| Tabel Komposisi Pangan Indonesia (TKPI) | Kementerian Kesehatan RI | Database komposisi nutrisi 5.288 item pangan per 100g bagian dapat dimakan (BDD) untuk modul G-NutriLog dan G-Menu. | [Panganku Kemenkes RI (5.288 Item Pangan)](https://www.panganku.org/id-ID/semua_nutrisi) |
+| Angka Kecukupan Gizi (AKG) | Permenkes RI No. 28 Tahun 2019 | Target kebutuhan 10 zat gizi harian balita usia 6-11 bulan dan 1-3 tahun pada Halaman 6-7 (Lampiran). | [Permenkes No. 28 Tahun 2019 (JDIH BPK)](https://peraturan.bpk.go.id/Details/138621/permenkes-no-28-tahun-2019) |
+| Pedoman Ukuran Rumah Tangga (URT) | Permenkes RI No. 41 Tahun 2014 | Rasio konversi takaran rumah tangga (sdm, sdt, butir, potong) ke gram terstandar pada Halaman 65-72 (Lampiran). | [Permenkes No. 41 Tahun 2014 (JDIH BPK)](https://peraturan.bpk.go.id/Details/119080/permenkes-no-41-tahun-2014) |
+| Resep MPASI & Juknis PMT Pangan Lokal | Kementerian Kesehatan RI | Komposisi gizi minimal PMT lokal pada Halaman 12-14 (Juknis 2025) serta katalog resep kudapan dan makanan utama pada Halaman 15-42 (Buku Resep). | [Juknis PMT 2025 Kemenkes (Hal. 12-14)](https://kesprimkom.kemkes.go.id/assets/uploads/contents/others/2025kepdirjenkesprimkom576.pdf) / [Buku Resep MPASI Kemenkes (Hal. 15-42)](https://eprints.poltekkesadisutjipto.ac.id/id/eprint/1953/1/Share%20Buku%20Menu%20Makanan%20Lokal.pdf) |
+| Standar Tekstur & Panduan MPASI | IDAI & WHO (2023) | Panduan tahapan tekstur MPASI, pantangan madu dan susu murni sebelum 12 bulan (IDAI), serta pedoman konsumsi protein hewani pada Halaman 20-25 (WHO). | [Panduan MPASI IDAI](https://www.idai.or.id/artikel/klinik/asi/pemberian-makanan-pendamping-air-susu-ibu-mpasi) / [WHO Complementary Feeding Guideline (Hal. 20-25)](https://www.who.int/publications/i/item/9789240081864) |
 
 ---
 
@@ -45,7 +46,7 @@ Dataset diekstraksi dan divalidasi ke dalam format JSON terstruktur di direktori
 ### A. G-Growth (Evaluasi Antropometri Posyandu)
 - Menghitung Z-Score WHO LMS: TB/U (stunting), BB/TB (wasting), dan BB/U (underweight).
 - Menerapkan penyesuaian tail WHO (|Z| > 3 SD) untuk akurasi nilai ekstrem.
-- Algoritma Deteksi Dini 2T: Menandai status bahaya jika berat badan anak tidak naik atau turun selama dua penimbangan berturut-turut.
+- Algoritma Deteksi Dini 2T / Weight Faltering: Menandai status warning atau rujukan jika berat badan anak tidak naik (T1/T2) atau turun selama dua penimbangan berturut-turut sesuai standar Permenkes 14/2019 dan KMK 1928/2022.
 
 ### B. G-NutriLog (Pencatatan Asupan Makan Harian)
 - Penerjemah Bahasa Alami: Menggunakan Groq AI (`qwen/qwen3.8-27b`) untuk mengekstrak bahan dan takaran dari teks bebas orang tua.
