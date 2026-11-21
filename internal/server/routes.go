@@ -35,6 +35,15 @@ type RoutesConfig struct {
 }
 
 func RegisterRoutes(r *gin.Engine, cfg RoutesConfig, limiter *ratelimit.Limiter, h Handlers) {
+	r.GET("/", func(c *gin.Context) {
+		httpx.Success(c, http.StatusOK, gin.H{
+			"service":     "geazy-backend",
+			"version":     "1.0.0",
+			"description": "Geazy Backend REST API for pediatric nutrition and stunting prevention",
+			"docs":        "/swagger/index.html",
+			"health":      "/health",
+		})
+	})
 	r.GET("/health", func(c *gin.Context) {
 		httpx.Success(c, http.StatusOK, gin.H{"status": "ok", "service": "geazy-backend"})
 	})
