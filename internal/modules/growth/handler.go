@@ -31,12 +31,12 @@ func NewHandler(svc *Service) *Handler {
 func (h *Handler) Create(c *gin.Context) {
 	userID, ok := middleware.GetUserID(c)
 	if !ok {
-		httpx.WriteError(c, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized")
+		httpx.WriteError(c, http.StatusUnauthorized, "UNAUTHORIZED", "Autentikasi diperlukan")
 		return
 	}
 	childID, err := uuid.Parse(c.Param("childId"))
 	if err != nil {
-		httpx.WriteError(c, http.StatusBadRequest, "INVALID_ID", "Invalid childId")
+		httpx.WriteError(c, http.StatusBadRequest, "INVALID_ID", "ID anak tidak valid")
 		return
 	}
 	var req CreateGrowthRequest
@@ -48,13 +48,15 @@ func (h *Handler) Create(c *gin.Context) {
 	if err != nil {
 		switch {
 		case errors.Is(err, ErrChildNotFound):
-			httpx.WriteError(c, http.StatusNotFound, "NOT_FOUND", "Child not found")
-		case errors.Is(err, ErrInvalidDate), errors.Is(err, ErrUnrealisticValue):
-			httpx.WriteError(c, http.StatusBadRequest, "INVALID_MEASUREMENT", err.Error())
+			httpx.WriteError(c, http.StatusNotFound, "NOT_FOUND", "Profil anak tidak ditemukan")
+		case errors.Is(err, ErrInvalidDate):
+			httpx.WriteError(c, http.StatusBadRequest, "INVALID_MEASUREMENT", "Tanggal pengukuran tidak valid")
+		case errors.Is(err, ErrUnrealisticValue):
+			httpx.WriteError(c, http.StatusBadRequest, "INVALID_MEASUREMENT", "Nilai berat atau tinggi badan tidak sesuai untuk usia anak")
 		case errors.Is(err, ErrOutOfReferenceRange):
-			httpx.WriteError(c, http.StatusBadRequest, "OUT_OF_REFERENCE_RANGE", err.Error())
+			httpx.WriteError(c, http.StatusBadRequest, "OUT_OF_REFERENCE_RANGE", "Usia anak di luar rentang referensi WHO (0–5 tahun)")
 		default:
-			httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Failed to save growth record")
+			httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Gagal menyimpan catatan pertumbuhan")
 		}
 		return
 	}
@@ -72,21 +74,21 @@ func (h *Handler) Create(c *gin.Context) {
 func (h *Handler) List(c *gin.Context) {
 	userID, ok := middleware.GetUserID(c)
 	if !ok {
-		httpx.WriteError(c, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized")
+		httpx.WriteError(c, http.StatusUnauthorized, "UNAUTHORIZED", "Autentikasi diperlukan")
 		return
 	}
 	childID, err := uuid.Parse(c.Param("childId"))
 	if err != nil {
-		httpx.WriteError(c, http.StatusBadRequest, "INVALID_ID", "Invalid childId")
+		httpx.WriteError(c, http.StatusBadRequest, "INVALID_ID", "ID anak tidak valid")
 		return
 	}
 	res, err := h.svc.List(c.Request.Context(), userID, childID)
 	if err != nil {
 		if errors.Is(err, ErrChildNotFound) {
-			httpx.WriteError(c, http.StatusNotFound, "NOT_FOUND", "Child not found")
+			httpx.WriteError(c, http.StatusNotFound, "NOT_FOUND", "Profil anak tidak ditemukan")
 			return
 		}
-		httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Failed to list growth records")
+		httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Gagal memuat riwayat pertumbuhan")
 		return
 	}
 	httpx.Success(c, http.StatusOK, res)
@@ -105,12 +107,12 @@ func (h *Handler) List(c *gin.Context) {
 func (h *Handler) Update(c *gin.Context) {
 	userID, ok := middleware.GetUserID(c)
 	if !ok {
-		httpx.WriteError(c, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized")
+		httpx.WriteError(c, http.StatusUnauthorized, "UNAUTHORIZED", "Autentikasi diperlukan")
 		return
 	}
 	recordID, err := uuid.Parse(c.Param("recordId"))
 	if err != nil {
-		httpx.WriteError(c, http.StatusBadRequest, "INVALID_ID", "Invalid recordId")
+		httpx.WriteError(c, http.StatusBadRequest, "INVALID_ID", "ID catatan tidak valid")
 		return
 	}
 	var req UpdateGrowthRequest
@@ -122,13 +124,15 @@ func (h *Handler) Update(c *gin.Context) {
 	if err != nil {
 		switch {
 		case errors.Is(err, ErrRecordNotFound):
-			httpx.WriteError(c, http.StatusNotFound, "NOT_FOUND", "Growth record not found")
-		case errors.Is(err, ErrInvalidDate), errors.Is(err, ErrUnrealisticValue):
-			httpx.WriteError(c, http.StatusBadRequest, "INVALID_MEASUREMENT", err.Error())
+			httpx.WriteError(c, http.StatusNotFound, "NOT_FOUND", "Catatan pertumbuhan tidak ditemukan")
+		case errors.Is(err, ErrInvalidDate):
+			httpx.WriteError(c, http.StatusBadRequest, "INVALID_MEASUREMENT", "Tanggal pengukuran tidak valid")
+		case errors.Is(err, ErrUnrealisticValue):
+			httpx.WriteError(c, http.StatusBadRequest, "INVALID_MEASUREMENT", "Nilai berat atau tinggi badan tidak sesuai untuk usia anak")
 		case errors.Is(err, ErrOutOfReferenceRange):
-			httpx.WriteError(c, http.StatusBadRequest, "OUT_OF_REFERENCE_RANGE", err.Error())
+			httpx.WriteError(c, http.StatusBadRequest, "OUT_OF_REFERENCE_RANGE", "Usia anak di luar rentang referensi WHO (0–5 tahun)")
 		default:
-			httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Failed to update growth record")
+			httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Gagal memperbarui catatan pertumbuhan")
 		}
 		return
 	}
@@ -146,20 +150,20 @@ func (h *Handler) Update(c *gin.Context) {
 func (h *Handler) Delete(c *gin.Context) {
 	userID, ok := middleware.GetUserID(c)
 	if !ok {
-		httpx.WriteError(c, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized")
+		httpx.WriteError(c, http.StatusUnauthorized, "UNAUTHORIZED", "Autentikasi diperlukan")
 		return
 	}
 	recordID, err := uuid.Parse(c.Param("recordId"))
 	if err != nil {
-		httpx.WriteError(c, http.StatusBadRequest, "INVALID_ID", "Invalid recordId")
+		httpx.WriteError(c, http.StatusBadRequest, "INVALID_ID", "ID catatan tidak valid")
 		return
 	}
 	if err := h.svc.Delete(c.Request.Context(), userID, recordID); err != nil {
 		if errors.Is(err, ErrRecordNotFound) {
-			httpx.WriteError(c, http.StatusNotFound, "NOT_FOUND", "Growth record not found")
+			httpx.WriteError(c, http.StatusNotFound, "NOT_FOUND", "Catatan pertumbuhan tidak ditemukan")
 			return
 		}
-		httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Failed to delete growth record")
+		httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Gagal menghapus catatan pertumbuhan")
 		return
 	}
 	httpx.Success(c, http.StatusOK, gin.H{"deleted": true})

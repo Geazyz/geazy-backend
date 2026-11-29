@@ -40,21 +40,21 @@ func (h *Handler) ListIngredients(c *gin.Context) {
 func (h *Handler) GetPantry(c *gin.Context) {
 	userID, ok := middleware.GetUserID(c)
 	if !ok {
-		httpx.WriteError(c, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized")
+		httpx.WriteError(c, http.StatusUnauthorized, "UNAUTHORIZED", "Autentikasi diperlukan")
 		return
 	}
 	childID, err := uuid.Parse(c.Param("childId"))
 	if err != nil {
-		httpx.WriteError(c, http.StatusBadRequest, "INVALID_ID", "Invalid childId")
+		httpx.WriteError(c, http.StatusBadRequest, "INVALID_ID", "ID anak tidak valid")
 		return
 	}
 	res, err := h.svc.GetPantry(c.Request.Context(), userID, childID)
 	if err != nil {
 		if errors.Is(err, ErrChildNotFound) {
-			httpx.WriteError(c, http.StatusNotFound, "NOT_FOUND", "Child not found")
+			httpx.WriteError(c, http.StatusNotFound, "NOT_FOUND", "Profil anak tidak ditemukan")
 			return
 		}
-		httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Failed to get pantry")
+		httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Gagal memuat daftar bahan")
 		return
 	}
 	httpx.Success(c, http.StatusOK, gin.H{"ingredient_keys": res})
@@ -73,12 +73,12 @@ func (h *Handler) GetPantry(c *gin.Context) {
 func (h *Handler) SavePantry(c *gin.Context) {
 	userID, ok := middleware.GetUserID(c)
 	if !ok {
-		httpx.WriteError(c, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized")
+		httpx.WriteError(c, http.StatusUnauthorized, "UNAUTHORIZED", "Autentikasi diperlukan")
 		return
 	}
 	childID, err := uuid.Parse(c.Param("childId"))
 	if err != nil {
-		httpx.WriteError(c, http.StatusBadRequest, "INVALID_ID", "Invalid childId")
+		httpx.WriteError(c, http.StatusBadRequest, "INVALID_ID", "ID anak tidak valid")
 		return
 	}
 	var req SavePantryRequest
@@ -89,14 +89,14 @@ func (h *Handler) SavePantry(c *gin.Context) {
 	res, err := h.svc.SavePantry(c.Request.Context(), userID, childID, req.IngredientKeys)
 	if err != nil {
 		if errors.Is(err, ErrChildNotFound) {
-			httpx.WriteError(c, http.StatusNotFound, "NOT_FOUND", "Child not found")
+			httpx.WriteError(c, http.StatusNotFound, "NOT_FOUND", "Profil anak tidak ditemukan")
 			return
 		}
 		if errors.Is(err, ErrInvalidPantryKey) {
-			httpx.WriteError(c, http.StatusBadRequest, "INVALID_INGREDIENT", err.Error())
+			httpx.WriteError(c, http.StatusBadRequest, "INVALID_INGREDIENT", "Pilihan bahan makanan tidak valid")
 			return
 		}
-		httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Failed to save pantry")
+		httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Gagal menyimpan daftar bahan")
 		return
 	}
 	httpx.Success(c, http.StatusOK, gin.H{"ingredient_keys": res})
@@ -115,12 +115,12 @@ func (h *Handler) SavePantry(c *gin.Context) {
 func (h *Handler) Recommend(c *gin.Context) {
 	userID, ok := middleware.GetUserID(c)
 	if !ok {
-		httpx.WriteError(c, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized")
+		httpx.WriteError(c, http.StatusUnauthorized, "UNAUTHORIZED", "Autentikasi diperlukan")
 		return
 	}
 	childID, err := uuid.Parse(c.Param("childId"))
 	if err != nil {
-		httpx.WriteError(c, http.StatusBadRequest, "INVALID_ID", "Invalid childId")
+		httpx.WriteError(c, http.StatusBadRequest, "INVALID_ID", "ID anak tidak valid")
 		return
 	}
 	var req RecommendMenuRequest
@@ -132,15 +132,17 @@ func (h *Handler) Recommend(c *gin.Context) {
 	if err != nil {
 		switch {
 		case errors.Is(err, ErrChildNotFound):
-			httpx.WriteError(c, http.StatusNotFound, "NOT_FOUND", "Child not found")
+			httpx.WriteError(c, http.StatusNotFound, "NOT_FOUND", "Profil anak tidak ditemukan")
 		case errors.Is(err, ErrInvalidPantryKey):
-			httpx.WriteError(c, http.StatusBadRequest, "INVALID_INGREDIENT", err.Error())
+			httpx.WriteError(c, http.StatusBadRequest, "INVALID_INGREDIENT", "Pilihan bahan makanan tidak valid")
 		case errors.Is(err, ErrInvalidDate):
-			httpx.WriteError(c, http.StatusBadRequest, "INVALID_DATE", err.Error())
-		case errors.Is(err, ErrAgeOutOfRange), errors.Is(err, ErrNotMPASIEligible):
-			httpx.WriteError(c, http.StatusUnprocessableEntity, "AGE_OUT_OF_RANGE", err.Error())
+			httpx.WriteError(c, http.StatusBadRequest, "INVALID_DATE", "Tanggal tidak valid")
+		case errors.Is(err, ErrNotMPASIEligible):
+			httpx.WriteError(c, http.StatusUnprocessableEntity, "AGE_OUT_OF_RANGE", "Usia anak di luar rentang MPASI (6–59 bulan)")
+		case errors.Is(err, ErrAgeOutOfRange):
+			httpx.WriteError(c, http.StatusUnprocessableEntity, "AGE_OUT_OF_RANGE", "Usia anak di luar rentang referensi AKG")
 		default:
-			httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Failed to recommend menu")
+			httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Gagal memuat rekomendasi menu")
 		}
 		return
 	}
@@ -159,14 +161,14 @@ func (h *Handler) Recommend(c *gin.Context) {
 func (h *Handler) GetRecipeDetail(c *gin.Context) {
 	userID, ok := middleware.GetUserID(c)
 	if !ok {
-		httpx.WriteError(c, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized")
+		httpx.WriteError(c, http.StatusUnauthorized, "UNAUTHORIZED", "Autentikasi diperlukan")
 		return
 	}
 	var childID *uuid.UUID
 	if rawChildID := c.Query("child_id"); rawChildID != "" {
 		parsed, err := uuid.Parse(rawChildID)
 		if err != nil {
-			httpx.WriteError(c, http.StatusBadRequest, "INVALID_ID", "Invalid child_id")
+			httpx.WriteError(c, http.StatusBadRequest, "INVALID_ID", "ID anak tidak valid")
 			return
 		}
 		childID = &parsed
@@ -174,12 +176,14 @@ func (h *Handler) GetRecipeDetail(c *gin.Context) {
 	res, err := h.svc.GetRecipeDetail(c.Request.Context(), userID, childID, c.Param("recipeId"))
 	if err != nil {
 		switch {
-		case errors.Is(err, ErrRecipeNotFound), errors.Is(err, ErrChildNotFound):
-			httpx.WriteError(c, http.StatusNotFound, "NOT_FOUND", err.Error())
+		case errors.Is(err, ErrRecipeNotFound):
+			httpx.WriteError(c, http.StatusNotFound, "NOT_FOUND", "Resep tidak ditemukan")
+		case errors.Is(err, ErrChildNotFound):
+			httpx.WriteError(c, http.StatusNotFound, "NOT_FOUND", "Profil anak tidak ditemukan")
 		case errors.Is(err, ErrUnsafeForAge):
-			httpx.WriteError(c, http.StatusBadRequest, "UNSAFE_FOR_AGE", err.Error())
+			httpx.WriteError(c, http.StatusBadRequest, "UNSAFE_FOR_AGE", "Resep ini belum sesuai untuk usia anak")
 		default:
-			httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Failed to get recipe detail")
+			httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Gagal memuat detail resep")
 		}
 		return
 	}
@@ -200,12 +204,12 @@ func (h *Handler) GetRecipeDetail(c *gin.Context) {
 func (h *Handler) LogRecipe(c *gin.Context) {
 	userID, ok := middleware.GetUserID(c)
 	if !ok {
-		httpx.WriteError(c, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized")
+		httpx.WriteError(c, http.StatusUnauthorized, "UNAUTHORIZED", "Autentikasi diperlukan")
 		return
 	}
 	childID, err := uuid.Parse(c.Param("childId"))
 	if err != nil {
-		httpx.WriteError(c, http.StatusBadRequest, "INVALID_ID", "Invalid childId")
+		httpx.WriteError(c, http.StatusBadRequest, "INVALID_ID", "ID anak tidak valid")
 		return
 	}
 	var req LogRecipeRequest
@@ -216,18 +220,22 @@ func (h *Handler) LogRecipe(c *gin.Context) {
 	res, err := h.svc.LogRecipe(c.Request.Context(), userID, childID, c.Param("recipeId"), req)
 	if err != nil {
 		switch {
-		case errors.Is(err, ErrRecipeNotFound), errors.Is(err, ErrChildNotFound):
-			httpx.WriteError(c, http.StatusNotFound, "NOT_FOUND", err.Error())
+		case errors.Is(err, ErrRecipeNotFound):
+			httpx.WriteError(c, http.StatusNotFound, "NOT_FOUND", "Resep tidak ditemukan")
+		case errors.Is(err, ErrChildNotFound):
+			httpx.WriteError(c, http.StatusNotFound, "NOT_FOUND", "Profil anak tidak ditemukan")
 		case errors.Is(err, ErrUnsafeForAge):
-			httpx.WriteError(c, http.StatusUnprocessableEntity, "UNSAFE_FOR_AGE", err.Error())
+			httpx.WriteError(c, http.StatusUnprocessableEntity, "UNSAFE_FOR_AGE", "Resep ini belum sesuai untuk usia anak")
 		case errors.Is(err, ErrInvalidDate):
-			httpx.WriteError(c, http.StatusBadRequest, "INVALID_DATE", err.Error())
-		case errors.Is(err, ErrInvalidPortion), errors.Is(err, ErrInvalidItem):
-			httpx.WriteError(c, http.StatusBadRequest, "INVALID_REQUEST", err.Error())
+			httpx.WriteError(c, http.StatusBadRequest, "INVALID_DATE", "Tanggal tidak valid")
+		case errors.Is(err, ErrInvalidPortion):
+			httpx.WriteError(c, http.StatusBadRequest, "INVALID_REQUEST", "Porsi harus lebih dari 0 dan maksimal 3")
+		case errors.Is(err, ErrInvalidItem):
+			httpx.WriteError(c, http.StatusBadRequest, "INVALID_REQUEST", "Data bahan makanan resep tidak valid")
 		case errors.Is(err, ErrNotMPASIEligible):
-			httpx.WriteError(c, http.StatusUnprocessableEntity, "NOT_MPASI_ELIGIBLE", err.Error())
+			httpx.WriteError(c, http.StatusUnprocessableEntity, "NOT_MPASI_ELIGIBLE", "Usia anak di luar rentang MPASI (6–59 bulan)")
 		default:
-			httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Failed to log recipe")
+			httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Gagal mencatat resep")
 		}
 		return
 	}

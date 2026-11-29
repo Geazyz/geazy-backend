@@ -81,7 +81,7 @@ func WriteError(c *gin.Context, status int, code, message string) {
 func WriteValidationError(c *gin.Context, err error) {
 	var valErrs validator.ValidationErrors
 	if !errors.As(err, &valErrs) {
-		WriteError(c, http.StatusBadRequest, "INVALID_REQUEST", "Malformed request payload")
+		WriteError(c, http.StatusBadRequest, "INVALID_REQUEST", "Format permintaan tidak valid")
 		return
 	}
 
@@ -99,7 +99,7 @@ func WriteValidationError(c *gin.Context, err error) {
 		Success: false,
 		Error: &ErrorDetail{
 			Code:    "VALIDATION_ERROR",
-			Message: "One or more fields failed validation",
+			Message: "Data yang dimasukkan tidak valid",
 			Details: details,
 		},
 		RequestID: getRequestID(c),

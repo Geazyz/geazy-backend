@@ -27,12 +27,12 @@ func AuthRequired(jwtSecret, issuer, audience string, rdb *redis.Client) gin.Han
 	return func(c *gin.Context) {
 		authHeader := c.GetHeader("Authorization")
 		if authHeader == "" || !strings.HasPrefix(authHeader, "Bearer ") {
-			httpx.WriteError(c, http.StatusUnauthorized, "UNAUTHORIZED", "Missing or invalid Authorization header")
+			httpx.WriteError(c, http.StatusUnauthorized, "UNAUTHORIZED", "Autentikasi diperlukan")
 			return
 		}
 		tokenStr := strings.TrimSpace(strings.TrimPrefix(authHeader, "Bearer "))
 		if tokenStr == "" {
-			httpx.WriteError(c, http.StatusUnauthorized, "UNAUTHORIZED", "Missing or invalid Authorization header")
+			httpx.WriteError(c, http.StatusUnauthorized, "UNAUTHORIZED", "Autentikasi diperlukan")
 			return
 		}
 
@@ -40,7 +40,7 @@ func AuthRequired(jwtSecret, issuer, audience string, rdb *redis.Client) gin.Han
 			tokenHash := authutil.HashToken(tokenStr)
 			val, err := rdb.Exists(c.Request.Context(), "blacklist:token:"+tokenHash).Result()
 			if err == nil && val > 0 {
-				httpx.WriteError(c, http.StatusUnauthorized, "UNAUTHORIZED", "Token has been revoked")
+				httpx.WriteError(c, http.StatusUnauthorized, "UNAUTHORIZED", "Sesi sudah berakhir, silakan masuk kembali")
 				c.Abort()
 				return
 			}
@@ -61,7 +61,7 @@ func AuthRequired(jwtSecret, issuer, audience string, rdb *redis.Client) gin.Han
 			return []byte(jwtSecret), nil
 		}, options...)
 		if err != nil || !token.Valid || claims.UserID == uuid.Nil {
-			httpx.WriteError(c, http.StatusUnauthorized, "UNAUTHORIZED", "Invalid or expired token")
+			httpx.WriteError(c, http.StatusUnauthorized, "UNAUTHORIZED", "Sesi tidak valid atau sudah kedaluwarsa")
 			return
 		}
 

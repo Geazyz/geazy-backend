@@ -19,7 +19,7 @@ func Recovery(log *slog.Logger) gin.HandlerFunc {
 					"error", rec,
 					"stack", string(debug.Stack()),
 				)
-				httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "An unexpected error occurred")
+				httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Terjadi kesalahan pada server")
 			}
 		}()
 		c.Next()

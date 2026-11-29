@@ -71,15 +71,15 @@ func (h *Handler) Register(c *gin.Context) {
 	if err != nil {
 		switch {
 		case errors.Is(err, ErrEmailExists):
-			httpx.WriteError(c, http.StatusConflict, "EMAIL_EXISTS", "Email is already registered")
+			httpx.WriteError(c, http.StatusConflict, "EMAIL_EXISTS", "Email sudah terdaftar")
 		case errors.Is(err, ErrWeakPassword):
-			httpx.WriteError(c, http.StatusBadRequest, "WEAK_PASSWORD", "Password is too weak. Use at least 10 characters and avoid common or personal information.")
+			httpx.WriteError(c, http.StatusBadRequest, "WEAK_PASSWORD", "Kata sandi minimal 10 karakter dan tidak mudah ditebak")
 		case errors.Is(err, ErrInvalidRequest):
-			httpx.WriteError(c, http.StatusBadRequest, "INVALID_REQUEST", "Display name is required")
+			httpx.WriteError(c, http.StatusBadRequest, "INVALID_REQUEST", "Nama tampilan wajib diisi")
 		case errors.Is(err, ErrTooManyRequests):
-			httpx.WriteError(c, http.StatusTooManyRequests, "RATE_LIMITED", "Too many requests, please try again later")
+			httpx.WriteError(c, http.StatusTooManyRequests, "RATE_LIMITED", "Terlalu banyak permintaan, silakan coba lagi nanti")
 		default:
-			httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Failed to register user")
+			httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Gagal mendaftarkan akun")
 		}
 		return
 	}
@@ -106,13 +106,13 @@ func (h *Handler) Login(c *gin.Context) {
 	if err != nil {
 		switch {
 		case errors.Is(err, ErrInvalidCredentials):
-			httpx.WriteError(c, http.StatusUnauthorized, "INVALID_CREDENTIALS", "Invalid email or password")
+			httpx.WriteError(c, http.StatusUnauthorized, "INVALID_CREDENTIALS", "Email atau kata sandi salah")
 		case errors.Is(err, ErrEmailNotVerified):
-			httpx.WriteError(c, http.StatusForbidden, "EMAIL_NOT_VERIFIED", "Email belum diverifikasi. Silakan masukkan kode OTP yang telah dikirim ke email Anda untuk mengaktifkan akun.")
+			httpx.WriteError(c, http.StatusForbidden, "EMAIL_NOT_VERIFIED", "Email belum diverifikasi")
 		case errors.Is(err, ErrTooManyRequests):
-			httpx.WriteError(c, http.StatusTooManyRequests, "RATE_LIMITED", "Too many login attempts, please try again later")
+			httpx.WriteError(c, http.StatusTooManyRequests, "RATE_LIMITED", "Terlalu banyak percobaan masuk, silakan coba lagi nanti")
 		default:
-			httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Failed to login")
+			httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Gagal masuk ke akun")
 		}
 		return
 	}
@@ -140,9 +140,9 @@ func (h *Handler) VerifyEmail(c *gin.Context) {
 	if err != nil {
 		switch {
 		case errors.Is(err, ErrInvalidOTP):
-			httpx.WriteError(c, http.StatusBadRequest, "INVALID_OTP", "Kode OTP verifikasi salah atau sudah kedaluwarsa")
+			httpx.WriteError(c, http.StatusBadRequest, "INVALID_OTP", "Kode OTP salah atau sudah kedaluwarsa")
 		case errors.Is(err, ErrOTPLocked):
-			httpx.WriteError(c, http.StatusTooManyRequests, "OTP_LOCKED", "Terlalu banyak percobaan salah. Silakan minta kode verifikasi baru.")
+			httpx.WriteError(c, http.StatusTooManyRequests, "OTP_LOCKED", "Terlalu banyak percobaan salah, silakan minta kode baru")
 		case errors.Is(err, ErrTooManyRequests):
 			httpx.WriteError(c, http.StatusTooManyRequests, "RATE_LIMITED", "Terlalu banyak permintaan, silakan coba lagi nanti")
 		default:
@@ -200,7 +200,7 @@ func (h *Handler) Refresh(c *gin.Context) {
 	res, err := h.svc.Refresh(c.Request.Context(), token, requestMeta(c))
 	if err != nil {
 		h.clearRefreshCookie(c)
-		httpx.WriteError(c, http.StatusUnauthorized, "INVALID_REFRESH_TOKEN", "Invalid or expired refresh token")
+		httpx.WriteError(c, http.StatusUnauthorized, "INVALID_REFRESH_TOKEN", "Sesi tidak valid atau sudah berakhir")
 		return
 	}
 	h.setRefreshCookie(c, res.RefreshToken, res.RefreshExpiry)
@@ -249,10 +249,10 @@ func (h *Handler) ForgotPassword(c *gin.Context) {
 			return
 		}
 		if errors.Is(err, ErrTooManyRequests) {
-			httpx.WriteError(c, http.StatusTooManyRequests, "RATE_LIMITED", "Terlalu banyak permintaan reset, silakan coba lagi nanti")
+			httpx.WriteError(c, http.StatusTooManyRequests, "RATE_LIMITED", "Terlalu banyak permintaan, silakan coba lagi nanti")
 			return
 		}
-		httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Gagal memproses permintaan reset password")
+		httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Gagal memproses permintaan reset kata sandi")
 		return
 	}
 	httpx.Success(c, http.StatusOK, res)
@@ -283,10 +283,10 @@ func (h *Handler) ResendOTP(c *gin.Context) {
 			return
 		}
 		if errors.Is(err, ErrTooManyRequests) {
-			httpx.WriteError(c, http.StatusTooManyRequests, "RATE_LIMITED", "Terlalu banyak permintaan reset, silakan coba lagi nanti")
+			httpx.WriteError(c, http.StatusTooManyRequests, "RATE_LIMITED", "Terlalu banyak permintaan, silakan coba lagi nanti")
 			return
 		}
-		httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Gagal mengirimkan kode OTP")
+		httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Gagal mengirim kode OTP")
 		return
 	}
 	httpx.Success(c, http.StatusOK, res)
@@ -313,9 +313,9 @@ func (h *Handler) VerifyOTP(c *gin.Context) {
 		case errors.Is(err, ErrInvalidOTP):
 			httpx.WriteError(c, http.StatusBadRequest, "INVALID_OTP", "Kode OTP salah atau sudah kedaluwarsa")
 		case errors.Is(err, ErrOTPLocked):
-			httpx.WriteError(c, http.StatusTooManyRequests, "OTP_LOCKED", "Terlalu banyak percobaan salah. Silakan minta kode OTP baru")
+			httpx.WriteError(c, http.StatusTooManyRequests, "OTP_LOCKED", "Terlalu banyak percobaan salah, silakan minta kode baru")
 		default:
-			httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Gagal memverifikasi OTP")
+			httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Gagal memverifikasi kode OTP")
 		}
 		return
 	}
@@ -341,16 +341,16 @@ func (h *Handler) ResetPassword(c *gin.Context) {
 	if err != nil {
 		switch {
 		case errors.Is(err, ErrInvalidResetToken), errors.Is(err, ErrInvalidOTP):
-			httpx.WriteError(c, http.StatusBadRequest, "INVALID_RESET_TOKEN", "Tautan atau token reset ini tidak valid, kedaluwarsa, atau telah digunakan")
+			httpx.WriteError(c, http.StatusBadRequest, "INVALID_RESET_TOKEN", "Token reset tidak valid atau sudah kedaluwarsa")
 		case errors.Is(err, ErrWeakPassword):
-			httpx.WriteError(c, http.StatusBadRequest, "WEAK_PASSWORD", "Password terlalu lemah. Gunakan minimal 10 karakter.")
+			httpx.WriteError(c, http.StatusBadRequest, "WEAK_PASSWORD", "Kata sandi minimal 10 karakter dan tidak mudah ditebak")
 		default:
-			httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Gagal mereset password")
+			httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Gagal mereset kata sandi")
 		}
 		return
 	}
 	h.clearRefreshCookie(c)
-	httpx.Success(c, http.StatusOK, MessageResponse{Message: "Password telah berhasil direset. Silakan masuk dengan password baru."})
+	httpx.Success(c, http.StatusOK, MessageResponse{Message: "Kata sandi berhasil direset. Silakan masuk dengan kata sandi baru."})
 }
 
 // ChangePassword godoc
@@ -367,7 +367,7 @@ func (h *Handler) ResetPassword(c *gin.Context) {
 func (h *Handler) ChangePassword(c *gin.Context) {
 	userID, ok := middleware.GetUserID(c)
 	if !ok {
-		httpx.WriteError(c, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized")
+		httpx.WriteError(c, http.StatusUnauthorized, "UNAUTHORIZED", "Autentikasi diperlukan")
 		return
 	}
 	var req ChangePasswordRequest
@@ -378,17 +378,17 @@ func (h *Handler) ChangePassword(c *gin.Context) {
 	if err := h.svc.ChangePassword(c.Request.Context(), userID, req); err != nil {
 		switch {
 		case errors.Is(err, ErrWrongPassword):
-			httpx.WriteError(c, http.StatusBadRequest, "WRONG_PASSWORD", "Password lama tidak sesuai")
+			httpx.WriteError(c, http.StatusBadRequest, "WRONG_PASSWORD", "Kata sandi lama tidak sesuai")
 		case errors.Is(err, ErrPasswordUnchanged):
-			httpx.WriteError(c, http.StatusBadRequest, "PASSWORD_UNCHANGED", "Password baru tidak boleh sama dengan password lama")
+			httpx.WriteError(c, http.StatusBadRequest, "PASSWORD_UNCHANGED", "Kata sandi baru harus berbeda dari kata sandi lama")
 		case errors.Is(err, ErrWeakPassword):
-			httpx.WriteError(c, http.StatusBadRequest, "WEAK_PASSWORD", "Password terlalu lemah. Minimal 10 karakter.")
+			httpx.WriteError(c, http.StatusBadRequest, "WEAK_PASSWORD", "Kata sandi minimal 10 karakter dan tidak mudah ditebak")
 		default:
-			httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Gagal mengubah password")
+			httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Gagal mengubah kata sandi")
 		}
 		return
 	}
-	httpx.Success(c, http.StatusOK, MessageResponse{Message: "Password berhasil diubah. Silakan gunakan password baru pada sesi berikutnya."})
+	httpx.Success(c, http.StatusOK, MessageResponse{Message: "Kata sandi berhasil diubah."})
 }
 
 // Me godoc
@@ -402,12 +402,12 @@ func (h *Handler) ChangePassword(c *gin.Context) {
 func (h *Handler) Me(c *gin.Context) {
 	userID, ok := middleware.GetUserID(c)
 	if !ok {
-		httpx.WriteError(c, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized")
+		httpx.WriteError(c, http.StatusUnauthorized, "UNAUTHORIZED", "Autentikasi diperlukan")
 		return
 	}
 	u, err := h.svc.Me(c.Request.Context(), userID)
 	if err != nil {
-		httpx.WriteError(c, http.StatusNotFound, "NOT_FOUND", "User not found")
+		httpx.WriteError(c, http.StatusNotFound, "NOT_FOUND", "Pengguna tidak ditemukan")
 		return
 	}
 	httpx.Success(c, http.StatusOK, u)

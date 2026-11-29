@@ -31,7 +31,7 @@ func NewHandler(svc *Service) *Handler {
 func (h *Handler) Create(c *gin.Context) {
 	userID, ok := middleware.GetUserID(c)
 	if !ok {
-		httpx.WriteError(c, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized")
+		httpx.WriteError(c, http.StatusUnauthorized, "UNAUTHORIZED", "Autentikasi diperlukan")
 		return
 	}
 	var req CreateChildRequest
@@ -42,10 +42,10 @@ func (h *Handler) Create(c *gin.Context) {
 	res, err := h.svc.Create(c.Request.Context(), userID, req)
 	if err != nil {
 		if errors.Is(err, ErrInvalidBirthDate) {
-			httpx.WriteError(c, http.StatusBadRequest, "INVALID_BIRTH_DATE", err.Error())
+			httpx.WriteError(c, http.StatusBadRequest, "INVALID_BIRTH_DATE", "Tanggal lahir tidak valid atau melebihi hari ini")
 			return
 		}
-		httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Failed to create child profile")
+		httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Gagal membuat profil anak")
 		return
 	}
 	httpx.Success(c, http.StatusCreated, res)
@@ -61,12 +61,12 @@ func (h *Handler) Create(c *gin.Context) {
 func (h *Handler) List(c *gin.Context) {
 	userID, ok := middleware.GetUserID(c)
 	if !ok {
-		httpx.WriteError(c, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized")
+		httpx.WriteError(c, http.StatusUnauthorized, "UNAUTHORIZED", "Autentikasi diperlukan")
 		return
 	}
 	res, err := h.svc.List(c.Request.Context(), userID)
 	if err != nil {
-		httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Failed to list children")
+		httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Gagal memuat daftar anak")
 		return
 	}
 	httpx.Success(c, http.StatusOK, res)
@@ -84,21 +84,21 @@ func (h *Handler) List(c *gin.Context) {
 func (h *Handler) Get(c *gin.Context) {
 	userID, ok := middleware.GetUserID(c)
 	if !ok {
-		httpx.WriteError(c, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized")
+		httpx.WriteError(c, http.StatusUnauthorized, "UNAUTHORIZED", "Autentikasi diperlukan")
 		return
 	}
 	childID, err := uuid.Parse(c.Param("childId"))
 	if err != nil {
-		httpx.WriteError(c, http.StatusBadRequest, "INVALID_ID", "Invalid childId")
+		httpx.WriteError(c, http.StatusBadRequest, "INVALID_ID", "ID anak tidak valid")
 		return
 	}
 	res, err := h.svc.Get(c.Request.Context(), childID, userID)
 	if err != nil {
 		if errors.Is(err, ErrChildNotFound) {
-			httpx.WriteError(c, http.StatusNotFound, "NOT_FOUND", "Child not found")
+			httpx.WriteError(c, http.StatusNotFound, "NOT_FOUND", "Profil anak tidak ditemukan")
 			return
 		}
-		httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Failed to get child")
+		httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Gagal memuat profil anak")
 		return
 	}
 	httpx.Success(c, http.StatusOK, res)
@@ -117,12 +117,12 @@ func (h *Handler) Get(c *gin.Context) {
 func (h *Handler) Update(c *gin.Context) {
 	userID, ok := middleware.GetUserID(c)
 	if !ok {
-		httpx.WriteError(c, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized")
+		httpx.WriteError(c, http.StatusUnauthorized, "UNAUTHORIZED", "Autentikasi diperlukan")
 		return
 	}
 	childID, err := uuid.Parse(c.Param("childId"))
 	if err != nil {
-		httpx.WriteError(c, http.StatusBadRequest, "INVALID_ID", "Invalid childId")
+		httpx.WriteError(c, http.StatusBadRequest, "INVALID_ID", "ID anak tidak valid")
 		return
 	}
 	var req UpdateChildRequest
@@ -133,14 +133,14 @@ func (h *Handler) Update(c *gin.Context) {
 	res, err := h.svc.Update(c.Request.Context(), childID, userID, req)
 	if err != nil {
 		if errors.Is(err, ErrInvalidBirthDate) {
-			httpx.WriteError(c, http.StatusBadRequest, "INVALID_BIRTH_DATE", err.Error())
+			httpx.WriteError(c, http.StatusBadRequest, "INVALID_BIRTH_DATE", "Tanggal lahir tidak valid atau melebihi hari ini")
 			return
 		}
 		if errors.Is(err, ErrChildNotFound) {
-			httpx.WriteError(c, http.StatusNotFound, "NOT_FOUND", "Child not found")
+			httpx.WriteError(c, http.StatusNotFound, "NOT_FOUND", "Profil anak tidak ditemukan")
 			return
 		}
-		httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Failed to update child")
+		httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Gagal memperbarui profil anak")
 		return
 	}
 	httpx.Success(c, http.StatusOK, res)
@@ -157,20 +157,20 @@ func (h *Handler) Update(c *gin.Context) {
 func (h *Handler) Delete(c *gin.Context) {
 	userID, ok := middleware.GetUserID(c)
 	if !ok {
-		httpx.WriteError(c, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized")
+		httpx.WriteError(c, http.StatusUnauthorized, "UNAUTHORIZED", "Autentikasi diperlukan")
 		return
 	}
 	childID, err := uuid.Parse(c.Param("childId"))
 	if err != nil {
-		httpx.WriteError(c, http.StatusBadRequest, "INVALID_ID", "Invalid childId")
+		httpx.WriteError(c, http.StatusBadRequest, "INVALID_ID", "ID anak tidak valid")
 		return
 	}
 	if err := h.svc.Delete(c.Request.Context(), childID, userID); err != nil {
 		if errors.Is(err, ErrChildNotFound) {
-			httpx.WriteError(c, http.StatusNotFound, "NOT_FOUND", "Child not found")
+			httpx.WriteError(c, http.StatusNotFound, "NOT_FOUND", "Profil anak tidak ditemukan")
 			return
 		}
-		httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Failed to delete child")
+		httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Gagal menghapus profil anak")
 		return
 	}
 	httpx.Success(c, http.StatusOK, gin.H{"deleted": true})
