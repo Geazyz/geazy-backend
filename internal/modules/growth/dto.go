@@ -35,6 +35,7 @@ type GrowthRecordDTO struct {
 	SummarySentence   string    `json:"summary_sentence"`
 	RiskLevel         string    `json:"risk_level"`  // GREEN | YELLOW | RED
 	RiskSource        string    `json:"risk_source"` // ds_model | rule_2t_fallback | single_record
+	ModelScore        *float64  `json:"model_score"` // calibrated 60-180d stunting probability (nil if single_record or already stunted/wasted)
 	RiskReasons       []string  `json:"risk_reasons"`
 	Disclaimer        string    `json:"disclaimer"`
 	CreatedAt         time.Time `json:"created_at"`
