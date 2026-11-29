@@ -25,7 +25,7 @@ jobs:
             -v go-mod-cache:/go/pkg/mod \
             -w /app \
             golang:alpine \
-            go test -v ./internal/modules/auth/...
+            go test -v ./...
 
   deploy:
     name: Deploy to Staging VM
@@ -43,6 +43,7 @@ jobs:
           rsync -av \
             --exclude='.env' \
             --exclude='.env.local' \
+            --include='data/datasets/growth_early_warning_model.json' \
             --exclude='data/datasets/*.csv' \
             --exclude='data/datasets/*.json' \
             "$GITHUB_WORKSPACE/" "$DEPLOY_DIR/"
