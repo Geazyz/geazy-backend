@@ -4,7 +4,7 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-geazy_user}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-CHANGE_ME_IN_ENV}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
       POSTGRES_DB: ${POSTGRES_DB:-geazy}
     volumes:
       - geazy_pgdata:/var/lib/postgresql/data
@@ -48,7 +48,7 @@ services:
       - ../sql/migrations:/migrations
     command:
       - "-path=/migrations"
-      - "-database=postgres://${POSTGRES_USER:-geazy_user}:${POSTGRES_PASSWORD:-CHANGE_ME_IN_ENV}@postgres:5432/${POSTGRES_DB:-geazy}?sslmode=disable"
+      - "-database=postgres://${POSTGRES_USER:-geazy_user}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${POSTGRES_DB:-geazy}?sslmode=disable"
       - "up"
 
   backend:
@@ -66,10 +66,10 @@ services:
     environment:
       APP_ENV: staging
       APP_PORT: 8080
-      DATABASE_URL: postgres://${POSTGRES_USER:-geazy_user}:${POSTGRES_PASSWORD:-CHANGE_ME_IN_ENV}@postgres:5432/${POSTGRES_DB:-geazy}?sslmode=disable
+      DATABASE_URL: postgres://${POSTGRES_USER:-geazy_user}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${POSTGRES_DB:-geazy}?sslmode=disable
       REDIS_URL: redis://redis:6379/0
       DATASETS_DIR: data/datasets
-      JWT_SECRET: ${JWT_SECRET:-CHANGE_ME_IN_ENV}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
       JWT_EXPIRY: 15m
       JWT_ISSUER: geazy-api
       JWT_AUDIENCE: geazy-web

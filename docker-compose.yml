@@ -4,7 +4,7 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-geazy_user}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-CHANGE_ME_IN_ENV}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
       POSTGRES_DB: ${POSTGRES_DB:-geazy}
     volumes:
       - geazy_pgdata:/var/lib/postgresql/data
@@ -50,7 +50,7 @@ services:
       - .env
     command:
       - "-path=/migrations"
-      - "-database=postgres://${POSTGRES_USER:-geazy_user}:${POSTGRES_PASSWORD:-CHANGE_ME_IN_ENV}@postgres:5432/${POSTGRES_DB:-geazy}?sslmode=disable"
+      - "-database=postgres://${POSTGRES_USER:-geazy_user}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${POSTGRES_DB:-geazy}?sslmode=disable"
       - "up"
 
   backend:
