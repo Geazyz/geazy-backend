@@ -108,7 +108,7 @@ func (s *Service) Create(ctx context.Context, userID, childID uuid.UUID, req Cre
 		return nil, err
 	}
 
-	dto := toDTO(row)
+	dto := s.toDTO(row)
 	return &dto, nil
 }
 
@@ -125,7 +125,7 @@ func (s *Service) List(ctx context.Context, userID, childID uuid.UUID) ([]Growth
 	}
 	out := make([]GrowthRecordDTO, len(rows))
 	for i, r := range rows {
-		out[i] = toDTO(r)
+		out[i] = s.toDTO(r)
 	}
 	return out, nil
 }
@@ -194,7 +194,7 @@ func (s *Service) Update(ctx context.Context, userID, recordID uuid.UUID, req Up
 	if err := s.recalculateRiskTimeline(ctx, child, updated.ID); err != nil {
 		return nil, err
 	}
-	dto := toDTO(updated)
+	dto := s.toDTO(updated)
 	return &dto, nil
 }
 
@@ -338,20 +338,48 @@ func (s *Service) evaluateEarlyWarning(
 	prev []sqlc.GrowthRecord,
 	allowAI bool,
 ) (level, source string, reasons []string) {
-	// 1. Try external DS 2 model if configured and >= 1 previous record exists
+	// 1. Optional external DS model override when configured
 	if allowAI && s.aiURL != "" && len(prev) >= 1 {
 		if lvl, rs, ok := s.callDSModel(ctx, child, measuredAt, weightKg, heightCm, zTBU, zBBTB, zBBU, prev); ok {
 			return lvl, "ds_model", rs
 		}
 	}
 
-	// 2. Deterministic rule-based + 2T fallback
+	// 2. Single-measurement baseline (insufficient longitudinal history for trend/model)
+	if len(prev) == 0 {
+		return evaluateSingleRecord(zTBU, zBBTB, zBBU)
+	}
+
+	// 3. Built-in DS LogisticRegression early-warning model combined with Posyandu 1T/2T rules
+	if s.store != nil && s.store.GrowthModel.IsLoaded() {
+		eval := s.store.GrowthModel.Evaluate(zTBU, zBBTB, zBBU)
+		level = eval.RiskLevel
+		source = "ds_model"
+		modelNormal := eval.RiskLevel == "GREEN"
+		reasons = append([]string{}, eval.Reasons...)
+
+		if zBBU < -2.0 && level == "GREEN" {
+			level = "YELLOW"
+			reasons = append(reasons, "Berat badan menurut umur berada di bawah -2 SD, perlu perhatian asupan padat energi dan protein hewani.")
+		}
+
+		zDropThreshold := 0.5
+		if s.store.GrowthModel.RiskRules.ZDropYellow < 0 {
+			zDropThreshold = math.Abs(s.store.GrowthModel.RiskRules.ZDropYellow)
+		}
+		level, reasons = applyPosyanduTrendRules(level, reasons, weightKg, zTBU, zDropThreshold, prev)
+
+		// Drop the "normal" model message if Posyandu trend rules escalated the risk level.
+		if modelNormal && level != "GREEN" && len(reasons) > 1 {
+			reasons = reasons[1:]
+		}
+		return level, source, reasons
+	}
+
+	// 4. Deterministic rule-based + 2T fallback when model artifact is unavailable
 	reasons = []string{}
 	level = "GREEN"
-	source = "single_record"
-	if len(prev) >= 1 {
-		source = "rule_2t_fallback"
-	}
+	source = "rule_2t_fallback"
 
 	if zTBU < -3.0 || zBBTB < -3.0 {
 		level = "RED"
@@ -361,33 +389,50 @@ func (s *Service) evaluateEarlyWarning(
 		reasons = append(reasons, "Z-score berada di bawah -2 SD, perlu perhatian asupan padat energi dan protein hewani.")
 	}
 
-	if len(prev) >= 1 {
-		latestPrev := prev[0]
-		if weightKg <= latestPrev.WeightKg {
-			if level == "GREEN" {
-				level = "YELLOW"
-			}
-			reasons = append(reasons, "Berat badan tidak naik dibandingkan pengukuran sebelumnya (indikasi 1T).")
-		}
-		if (latestPrev.ZTbu - zTBU) >= 0.5 {
-			level = "RED"
-			reasons = append(reasons, "Terjadi penurunan z-score TB/U signifikan (>= 0.5 SD) dibanding bulan sebelumnya.")
-		}
-		if len(prev) >= 2 && weightKg <= latestPrev.WeightKg && latestPrev.WeightKg <= prev[1].WeightKg {
-			level = "RED"
-			reasons = append(reasons, "Berat badan tidak naik 2 kali berturut-turut (aturan 2T Posyandu), segera periksakan ke Puskesmas.")
-		}
-	} else {
-		reasons = append(reasons, "Baru 1 kali pengukuran; tambahkan pengukuran bulan berikutnya untuk analisis tren peringatan dini.")
-	}
-
-	if len(reasons) == 0 || (len(reasons) == 1 && level == "GREEN") {
-		if level == "GREEN" && len(prev) >= 1 {
-			reasons = append(reasons, "Pertumbuhan anak mengikuti jalur normal sesuai standar WHO.")
-		}
+	level, reasons = applyPosyanduTrendRules(level, reasons, weightKg, zTBU, 0.5, prev)
+	if len(reasons) == 0 && level == "GREEN" {
+		reasons = append(reasons, "Pertumbuhan anak mengikuti jalur normal sesuai standar WHO.")
 	}
 
 	return level, source, reasons
+}
+
+func evaluateSingleRecord(zTBU, zBBTB, zBBU float64) (string, string, []string) {
+	reasons := []string{}
+	level := "GREEN"
+	if zTBU < -3.0 || zBBTB < -3.0 {
+		level = "RED"
+		reasons = append(reasons, "Z-score berada di bawah -3 SD (risiko tinggi stunting/gizi buruk), segera rujuk ke Posyandu/Puskesmas.")
+	} else if zTBU < -2.0 || zBBTB < -2.0 || zBBU < -2.0 {
+		level = "YELLOW"
+		reasons = append(reasons, "Z-score berada di bawah -2 SD, perlu perhatian asupan padat energi dan protein hewani.")
+	}
+	reasons = append(reasons, "Baru 1 kali pengukuran; tambahkan pengukuran bulan berikutnya untuk analisis tren peringatan dini.")
+	return level, "single_record", reasons
+}
+
+func applyPosyanduTrendRules(
+	level string,
+	reasons []string,
+	weightKg, zTBU, zDropThreshold float64,
+	prev []sqlc.GrowthRecord,
+) (string, []string) {
+	latestPrev := prev[0]
+	if weightKg <= latestPrev.WeightKg {
+		if level == "GREEN" {
+			level = "YELLOW"
+		}
+		reasons = append(reasons, "Berat badan tidak naik dibandingkan pengukuran sebelumnya (indikasi 1T).")
+	}
+	if (latestPrev.ZTbu - zTBU) >= zDropThreshold {
+		level = "RED"
+		reasons = append(reasons, "Terjadi penurunan z-score TB/U signifikan (>= 0.5 SD) dibanding bulan sebelumnya.")
+	}
+	if len(prev) >= 2 && weightKg <= latestPrev.WeightKg && latestPrev.WeightKg <= prev[1].WeightKg {
+		level = "RED"
+		reasons = append(reasons, "Berat badan tidak naik 2 kali berturut-turut (aturan 2T Posyandu), segera periksakan ke Puskesmas.")
+	}
+	return level, reasons
 }
 
 func (s *Service) callDSModel(
@@ -473,13 +518,20 @@ func classifyUnderweight(z float64) string {
 	}
 }
 
-func toDTO(r sqlc.GrowthRecord) GrowthRecordDTO {
+func (s *Service) toDTO(r sqlc.GrowthRecord) GrowthRecordDTO {
 	var reasons []string
 	_ = json.Unmarshal(r.RiskReasons, &reasons)
 	ageMonths := int(float64(r.AgeDays) / 30.4375)
 
 	summary := fmt.Sprintf("Tinggi badan %s (%s) dan berat badan menurut tinggi %s.",
 		r.StuntingStatus, fmt.Sprintf("z=%.2f", r.ZTbu), r.WastingStatus)
+
+	var modelScore *float64
+	if r.RiskSource == "ds_model" && s.store != nil && s.store.GrowthModel.IsLoaded() && r.ZTbu >= -2.0 && r.ZBbtb >= -2.0 {
+		prob := s.store.GrowthModel.PredictProbability(r.ZTbu, r.ZBbu)
+		rounded := math.Round(prob*10000) / 10000
+		modelScore = &rounded
+	}
 
 	return GrowthRecordDTO{
 		ID:                r.ID,
@@ -498,6 +550,7 @@ func toDTO(r sqlc.GrowthRecord) GrowthRecordDTO {
 		SummarySentence:   summary,
 		RiskLevel:         r.RiskLevel,
 		RiskSource:        r.RiskSource,
+		ModelScore:        modelScore,
 		RiskReasons:       reasons,
 		Disclaimer:        disclaimer.Medical,
 		CreatedAt:         r.CreatedAt.Time,

@@ -167,6 +167,7 @@ type Store struct {
 	HouseholdIngredients []HouseholdIngredient
 	Recipes              []MPASIRecipe
 	RecipesByID          map[string]MPASIRecipe
+	GrowthModel          GrowthModel
 }
 
 func Load(dir string) (*Store, error) {
@@ -201,6 +202,9 @@ func Load(dir string) (*Store, error) {
 	}
 	for _, r := range s.Recipes {
 		s.RecipesByID[r.RecipeID] = r
+	}
+	if err := readJSON(filepath.Join(dir, "growth_early_warning_model.json"), &s.GrowthModel); err != nil {
+		return nil, err
 	}
 
 	if err := s.validate(); err != nil {

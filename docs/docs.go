@@ -2261,6 +2261,10 @@ const docTemplate = `{
                 "measured_at": {
                     "type": "string"
                 },
+                "model_score": {
+                    "description": "calibrated 60-180d stunting probability (nil if single_record or already stunted/wasted)",
+                    "type": "number"
+                },
                 "risk_level": {
                     "description": "GREEN | YELLOW | RED",
                     "type": "string"
