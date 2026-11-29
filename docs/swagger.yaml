@@ -3,8 +3,12 @@ definitions:
   auth.AuthResponse:
     properties:
       access_token:
+        description: 'JWT access token (Authorization: Bearer <token>)'
+        example: eyJhbGciOiJIUzI1NiIs...
         type: string
       expires_in:
+        description: Masa berlaku access token dalam detik
+        example: 900
         type: integer
       user:
         $ref: '#/definitions/auth.UserDTO'
@@ -12,10 +16,12 @@ definitions:
   auth.ChangePasswordRequest:
     properties:
       new_password:
+        example: PasswordBaru2026!
         maxLength: 128
         minLength: 10
         type: string
       old_password:
+        example: PasswordKuat2026!
         maxLength: 128
         type: string
     required:
@@ -25,6 +31,7 @@ definitions:
   auth.ForgotPasswordRequest:
     properties:
       email:
+        example: rina@example.com
         maxLength: 254
         type: string
     required:
@@ -33,14 +40,22 @@ definitions:
   auth.LoginRequest:
     properties:
       email:
+        example: rina@example.com
         maxLength: 254
         type: string
       password:
+        example: PasswordKuat2026!
         maxLength: 128
         type: string
     required:
     - email
     - password
+    type: object
+  auth.LogoutResponse:
+    properties:
+      logged_out:
+        example: true
+        type: boolean
     type: object
   auth.MessageResponse:
     properties:
@@ -73,13 +88,19 @@ definitions:
   auth.RegisterRequest:
     properties:
       display_name:
+        description: Nama tampilan orang tua (2-80 karakter)
+        example: Ibu Rina
         maxLength: 80
         minLength: 2
         type: string
       email:
+        description: Alamat email pengguna
+        example: rina@example.com
         maxLength: 254
         type: string
       password:
+        description: Kata sandi minimal 10 karakter
+        example: PasswordKuat2026!
         maxLength: 128
         minLength: 10
         type: string
@@ -88,9 +109,18 @@ definitions:
     - email
     - password
     type: object
+  auth.RegisterResponse:
+    properties:
+      message:
+        example: Akun berhasil dibuat. Silakan verifikasi email dengan kode OTP.
+        type: string
+      user:
+        $ref: '#/definitions/auth.UserDTO'
+    type: object
   auth.ResendOTPRequest:
     properties:
       email:
+        example: rina@example.com
         maxLength: 254
         type: string
     required:
@@ -99,6 +129,7 @@ definitions:
   auth.ResendVerificationRequest:
     properties:
       email:
+        example: rina@example.com
         maxLength: 254
         type: string
     required:
@@ -107,14 +138,18 @@ definitions:
   auth.ResetPasswordRequest:
     properties:
       password:
+        description: Kata sandi baru minimal 10 karakter
+        example: PasswordBaru2026!
         maxLength: 128
         minLength: 10
         type: string
       reset_token:
+        description: Token reset singkat dari /auth/verify-otp
         maxLength: 1024
         minLength: 20
         type: string
       token:
+        description: Token reset tautan (legacy)
         maxLength: 1024
         minLength: 20
         type: string
@@ -124,26 +159,37 @@ definitions:
   auth.UserDTO:
     properties:
       avatar_url:
+        example: https://lh3.googleusercontent.com/...
         type: string
       created_at:
+        example: "2026-11-29T10:00:00Z"
         type: string
       display_name:
+        example: Ibu Rina
         type: string
       email:
+        example: rina@example.com
         type: string
       email_verified:
+        example: true
         type: boolean
       id:
+        example: 550e8400-e29b-41d4-a716-446655440010
         type: string
       role:
+        example: parent
         type: string
     type: object
   auth.VerifyEmailRequest:
     properties:
       email:
+        description: Alamat email yang didaftarkan
+        example: rina@example.com
         maxLength: 254
         type: string
       otp:
+        description: Kode OTP verifikasi email 5 digit
+        example: "12345"
         type: string
     required:
     - email
@@ -152,55 +198,96 @@ definitions:
   auth.VerifyOTPRequest:
     properties:
       email:
+        example: rina@example.com
         maxLength: 254
         type: string
       otp:
+        description: Kode OTP reset password 5 digit
+        example: "12345"
         type: string
     required:
     - email
     - otp
     type: object
+  auth.VerifyOTPResponse:
+    properties:
+      reset_token:
+        description: Token sekali pakai untuk dikirim ke POST /api/v1/auth/reset-password
+        example: eyJhbGciOiJIUzI1NiIs...
+        type: string
+    type: object
   children.ChildDTO:
     properties:
       age_days:
+        description: Usia anak dalam hari
+        example: 365
         type: integer
       age_group:
-        description: '"under_6m", "mpasi_6_24m", "over_24m"'
+        description: 'Kelompok usia anak: under_6m (<6 bln) | mpasi_6_24m (6-24 bln)
+          | over_24m (>24 bln)'
+        enum:
+        - under_6m
+        - mpasi_6_24m
+        - over_24m
+        example: mpasi_6_24m
         type: string
       age_months:
+        description: Perkiraan usia anak dalam bulan
+        example: 12
         type: integer
       birth_date:
+        example: "2025-11-29"
         type: string
       created_at:
-        type: string
-      gender:
-        type: string
-      id:
-        type: string
-      is_breastfeeding:
-        type: boolean
-      mpasi_eligible:
-        type: boolean
-      nickname:
-        type: string
-      updated_at:
-        type: string
-      user_id:
-        type: string
-    type: object
-  children.CreateChildRequest:
-    properties:
-      birth_date:
-        description: YYYY-MM-DD
+        example: "2026-11-29T10:00:00Z"
         type: string
       gender:
         enum:
         - male
         - female
+        example: male
+        type: string
+      id:
+        example: 550e8400-e29b-41d4-a716-446655440001
         type: string
       is_breastfeeding:
+        example: true
+        type: boolean
+      mpasi_eligible:
+        description: Bernilai true jika usia anak >= 6 bulan dan <= 59 bulan (memenuhi
+          syarat G-NutriLog & G-Menu)
+        example: true
         type: boolean
       nickname:
+        example: Bima
+        type: string
+      updated_at:
+        example: "2026-11-29T10:00:00Z"
+        type: string
+      user_id:
+        example: 550e8400-e29b-41d4-a716-446655440010
+        type: string
+    type: object
+  children.CreateChildRequest:
+    properties:
+      birth_date:
+        description: Tanggal lahir format YYYY-MM-DD (tidak boleh di masa depan)
+        example: "2025-11-29"
+        type: string
+      gender:
+        description: 'Jenis kelamin untuk kurva WHO: male | female'
+        enum:
+        - male
+        - female
+        example: male
+        type: string
+      is_breastfeeding:
+        description: Masih mendapat ASI (memengaruhi target nutrisi harian)
+        example: true
+        type: boolean
+      nickname:
+        description: Nama panggilan anak (1-60 karakter)
+        example: Bima
         maxLength: 60
         minLength: 1
         type: string
@@ -212,16 +299,19 @@ definitions:
   children.UpdateChildRequest:
     properties:
       birth_date:
-        description: YYYY-MM-DD
+        example: "2025-11-29"
         type: string
       gender:
         enum:
         - male
         - female
+        example: male
         type: string
       is_breastfeeding:
+        example: true
         type: boolean
       nickname:
+        example: Bima
         maxLength: 60
         minLength: 1
         type: string
@@ -334,13 +424,19 @@ definitions:
   growth.CreateGrowthRequest:
     properties:
       height_cm:
+        description: Tinggi/panjang badan anak dalam cm (25 - 140)
+        example: 74.5
         maximum: 140
         minimum: 25
         type: number
       measured_at:
-        description: YYYY-MM-DD
+        description: Tanggal pengukuran format YYYY-MM-DD (tidak boleh melebihi hari
+          ini atau sebelum tanggal lahir)
+        example: "2026-11-29"
         type: string
       weight_kg:
+        description: Berat badan anak dalam kg (0.5 - 40)
+        example: 8.6
         maximum: 40
         minimum: 0.5
         type: number
@@ -352,61 +448,125 @@ definitions:
   growth.GrowthRecordDTO:
     properties:
       age_days:
+        description: Usia anak saat diukur dalam hari (0-1856 hari / 0-5 tahun WHO)
+        example: 365
         type: integer
       age_months:
+        description: Perkiraan usia anak dalam bulan (age_days / 30.4375)
+        example: 12
         type: integer
       child_id:
+        description: UUID profil anak
+        example: 550e8400-e29b-41d4-a716-446655440001
         type: string
       created_at:
+        description: Waktu pencatatan dibuat
+        example: "2026-11-29T10:15:30Z"
         type: string
       disclaimer:
+        description: Disclaimer medis standar
+        example: Informasi ini merupakan alat bantu skrining gizi awal dan bukan pengganti
+          diagnosis tenaga kesehatan.
         type: string
       height_cm:
+        description: Tinggi/panjang badan dalam cm
+        example: 74.5
         type: number
       id:
+        description: UUID catatan pengukuran
+        example: 550e8400-e29b-41d4-a716-446655440000
         type: string
       measured_at:
+        description: Tanggal pengukuran (YYYY-MM-DD)
+        example: "2026-11-29"
         type: string
       model_score:
-        description: calibrated 60-180d stunting probability (nil if single_record
-          or already stunted/wasted)
+        description: Probabilitas risiko stunting 60-180 hari (0.0-1.0) dari model
+          ML; bernilai null jika risk_source=single_record atau anak sudah mengalami
+          stunting/wasting (z < -2.0)
+        example: 0.2981
         type: number
       risk_level:
-        description: GREEN | YELLOW | RED
+        description: 'Level risiko peringatan dini: GREEN (Normal) | YELLOW (Waspada)
+          | RED (Prioritas Tinggi / rujuk Puskesmas)'
+        enum:
+        - GREEN
+        - YELLOW
+        - RED
+        example: YELLOW
         type: string
       risk_reasons:
+        description: Daftar alasan risiko & rekomendasi tindak lanjut untuk ditampilkan
+          ke pengguna
+        example:
+        - Pertumbuhan mendekati batas stunting; risiko stunting dalam 2-6 bulan ke
+          depan meningkat (probabilitas 30%). Prioritaskan menu padat energi dan protein
+          hewani.
         items:
           type: string
         type: array
       risk_source:
-        description: ds_model | rule_2t_fallback | single_record
+        description: 'Sumber analisis risiko: ds_model (>=2 pengukuran & model ML
+          aktif) | rule_2t_fallback (aturan 1T/2T & penurunan Z) | single_record (baru
+          1 pengukuran)'
+        enum:
+        - ds_model
+        - rule_2t_fallback
+        - single_record
+        example: ds_model
         type: string
       stunting_status:
+        description: 'Klasifikasi TB/U WHO/Permenkes 2/2020: Normal | Tinggi | Pendek
+          (Stunted) | Sangat Pendek (Severely Stunted)'
+        example: Normal
         type: string
       summary_sentence:
+        description: Ringkasan status pertumbuhan dalam satu kalimat
+        example: Tinggi badan Normal (z=-1.85) dan berat badan menurut tinggi Gizi
+          Baik (Normal).
         type: string
       underweight_status:
+        description: 'Klasifikasi BB/U WHO/Permenkes 2/2020: Berat Badan Normal |
+          Risiko Berat Badan Lebih | Berat Badan Kurang | Berat Badan Sangat Kurang'
+        example: Berat Badan Normal
         type: string
       wasting_status:
+        description: 'Klasifikasi BB/TB WHO/Permenkes 2/2020: Gizi Baik (Normal) |
+          Gizi Lebih / Overweight | Gizi Kurang (Wasted) | Gizi Buruk (Severely Wasted)'
+        example: Gizi Baik (Normal)
         type: string
       weight_kg:
+        description: Berat badan dalam kg
+        example: 8.6
         type: number
       z_bbtb:
+        description: Z-score Berat Badan menurut Tinggi Badan (BB/TB, indikator wasting)
+        example: -0.42
         type: number
       z_bbu:
+        description: Z-score Berat Badan menurut Umur (BB/U, indikator underweight)
+        example: -1.15
         type: number
       z_tbu:
+        description: Z-score Tinggi/Panjang Badan menurut Umur (TB/U, indikator stunting)
+        example: -1.85
         type: number
     type: object
   growth.UpdateGrowthRequest:
     properties:
       height_cm:
+        description: Tinggi/panjang badan anak dalam cm (25 - 140)
+        example: 74.8
         maximum: 140
         minimum: 25
         type: number
       measured_at:
+        description: Tanggal pengukuran format YYYY-MM-DD
+        example: "2026-11-29"
         type: string
       weight_kg:
+        description: Berat badan anak dalam kg (0.5 - 40)
+        example: 8.7
         maximum: 40
         minimum: 0.5
         type: number
@@ -463,22 +623,38 @@ definitions:
   menu.LogRecipeRequest:
     properties:
       logged_date:
-        description: YYYY-MM-DD, defaults to today
+        description: 'Tanggal konsumsi format YYYY-MM-DD (default: hari ini)'
+        example: "2026-11-29"
         type: string
       meal_time:
+        description: 'Waktu makan: pagi | siang | sore | malam | snack'
         enum:
         - pagi
         - siang
         - sore
         - malam
         - snack
+        example: siang
         type: string
       portion:
-        description: 1.0 = full recipe
+        description: Pengali porsi (>0 hingga 3; default 1.0 = 1 porsi penuh)
+        example: 1
         maximum: 3
         type: number
     required:
     - meal_time
+    type: object
+  menu.PantryResponse:
+    properties:
+      ingredient_keys:
+        description: Daftar ingredient_key yang tersimpan di pantry anak
+        example:
+        - beras_putih
+        - telur_ayam
+        - wortel
+        items:
+          type: string
+        type: array
     type: object
   menu.RecipeDetailDTO:
     properties:
@@ -491,67 +667,118 @@ definitions:
           $ref: '#/definitions/datasets.RecipeIngredient'
         type: array
       max_age_months:
+        example: 24
         type: integer
       meal_type:
+        enum:
+        - utama
+        - snack
+        example: utama
         type: string
       min_age_months:
+        example: 6
         type: integer
       recipe_id:
+        example: mpasi_001
         type: string
       steps:
+        description: Langkah memasak yang disesuaikan dengan usia anak
         items:
           type: string
         type: array
       steps_source:
-        description: '"groq" | "base_dataset"'
+        description: 'Sumber langkah memasak: groq (disesuaikan LLM) | base_dataset
+          (bawaan resep)'
+        enum:
+        - groq
+        - base_dataset
+        example: groq
         type: string
       tags:
+        example:
+        - tinggi_protein_hewani
         items:
           type: string
         type: array
       texture_code:
+        description: Kode tekstur sesuai usia anak
+        example: lumatan
         type: string
       texture_label:
+        description: Label deskriptif tekstur MPASI
+        example: Lumat / Cincang Halus
         type: string
       title:
+        example: Bubur Telur Puyuh Hati Ayam Wortel
         type: string
     type: object
   menu.RecommendMenuRequest:
     properties:
       date:
-        description: YYYY-MM-DD, defaults to today
+        description: 'Tanggal evaluasi defisit nutrisi format YYYY-MM-DD (default:
+          hari ini)'
+        example: "2026-11-29"
         type: string
       ingredient_keys:
+        description: Opsional override daftar bahan di rumah (jika kosong memakai
+          pantry tersimpan)
+        example:
+        - beras_putih
+        - telur_ayam
         items:
           type: string
         maxItems: 100
         type: array
       meal_type:
+        description: 'Filter jenis hidangan: utama | snack | all'
         enum:
         - utama
         - snack
         - all
+        example: all
         type: string
     type: object
   menu.RecommendMenuResponse:
     properties:
       age_months:
+        description: Usia anak saat ini (bulan)
+        example: 12
         type: integer
       disclaimer:
+        description: Disclaimer medis dan keamanan MPASI
         type: string
       growth_risk_level:
+        description: Level risiko G-Growth terbaru anak (GREEN | YELLOW | RED)
+        enum:
+        - GREEN
+        - YELLOW
+        - RED
+        example: YELLOW
         type: string
       low_nutrients:
+        description: Zat gizi yang asupannya hari ini masih di bawah 80% AKG
+        example:
+        - energy_kcal
+        - animal_protein_g
+        - iron_mg
         items:
           type: string
         type: array
       priority_boosted:
+        description: Bernilai true jika growth_risk_level adalah YELLOW atau RED sehingga
+          bobot energi dan protein hewani dinaikkan
+        example: true
         type: boolean
       recommendations:
+        description: Maksimal 3 rekomendasi menu terbaik aman-usia
         items:
           $ref: '#/definitions/menu.RecommendedRecipeDTO'
         type: array
       suggested_add_ons:
+        description: Saran bahan tambahan jika pantry terbatas
+        example:
+        - Telur ayam
+        - Ati ayam
         items:
           type: string
         type: array
@@ -559,43 +786,83 @@ definitions:
   menu.RecommendedRecipeDTO:
     properties:
       base_nutrients:
-        $ref: '#/definitions/datasets.Nutrients'
+        allOf:
+        - $ref: '#/definitions/datasets.Nutrients'
+        description: Nilai 10 zat gizi per 1 porsi resep dari TKPI
       gap_closed_percent:
+        description: Persentase penutupan defisit zat gizi hari ini jika 1 porsi resep
+          dikonsumsi
+        example: 42.5
         type: number
       ingredients:
+        description: Daftar bahan beserta takaran URT dan gram
         items:
           $ref: '#/definitions/datasets.RecipeIngredient'
         type: array
       matched_ingredients:
+        description: Bahan resep yang tersedia di pantry
+        example:
+        - beras_putih
+        - wortel
         items:
           type: string
         type: array
       max_age_months:
+        description: Batas maksimum usia resep (bulan)
+        example: 24
         type: integer
       meal_type:
+        description: 'Jenis makanan: utama | snack'
+        enum:
+        - utama
+        - snack
+        example: utama
         type: string
       min_age_months:
+        description: Batas minimum usia resep (bulan)
+        example: 6
         type: integer
       missing_ingredients:
+        description: Bahan resep yang belum tersedia di pantry
+        example:
+        - hati_ayam
         items:
           type: string
         type: array
       recipe_id:
+        description: ID resep MPASI Kemenkes
+        example: mpasi_001
         type: string
       score:
+        description: Skor peringkat rekomendasi gabungan pantry + penutupan defisit
+          gizi
+        example: 0.86
         type: number
       tags:
+        description: Tag nutrisi/kategori resep
+        example:
+        - tinggi_protein_hewani
+        - kaya_zat_besi
         items:
           type: string
         type: array
       texture:
+        description: Tekstur yang disesuaikan dengan kelompok usia anak
+        example: Lumat / Halus
         type: string
       title:
+        description: Nama resep
+        example: Bubur Telur Puyuh Hati Ayam Wortel
         type: string
     type: object
   menu.SavePantryRequest:
     properties:
       ingredient_keys:
+        description: Daftar ingredient_key dari GET /api/v1/menu/ingredients
+        example:
+        - beras_putih
+        - telur_ayam
+        - wortel
         items:
           type: string
         maxItems: 100
@@ -604,22 +871,28 @@ definitions:
   nutrilog.CreateFoodLogRequest:
     properties:
       items:
+        description: Minimal 1 item makanan terkonfirmasi
         items:
           $ref: '#/definitions/nutrilog.FoodLogItem'
         minItems: 1
         type: array
       logged_date:
-        description: YYYY-MM-DD
+        description: Tanggal makan format YYYY-MM-DD
+        example: "2026-11-29"
         type: string
       meal_time:
+        description: 'Waktu makan: pagi | siang | sore | malam | snack'
         enum:
         - pagi
         - siang
         - sore
         - malam
         - snack
+        example: pagi
         type: string
       raw_text:
+        description: Teks catatan asli (opsional)
+        example: bubur beras 4 sdm
         type: string
     required:
     - items
@@ -629,49 +902,78 @@ definitions:
   nutrilog.DailySummaryDTO:
     properties:
       age_months:
+        description: Usia anak dalam bulan
+        example: 12
         type: integer
       child_id:
+        example: 550e8400-e29b-41d4-a716-446655440001
         type: string
       date:
+        description: Tanggal ringkasan (YYYY-MM-DD)
+        example: "2026-11-29"
         type: string
       disclaimer:
         type: string
       is_breastfeeding:
+        description: Status ASI anak (memengaruhi baseline AKG MPASI)
+        example: true
         type: boolean
       logs:
+        description: Daftar catatan makan pada tanggal tersebut
         items:
           $ref: '#/definitions/nutrilog.FoodLogDTO'
         type: array
       logs_count:
+        description: Jumlah catatan makan pada tanggal tersebut
+        example: 2
         type: integer
       low_nutrients:
+        description: Daftar key zat gizi yang masih < 80% target AKG
+        example:
+        - energy_kcal
+        - iron_mg
         items:
           type: string
         type: array
       progress:
+        description: Progres 10 zat gizi terhadap target AKG
         items:
           $ref: '#/definitions/nutrilog.NutrientProgress'
         type: array
       target_label:
+        description: Deskripsi target AKG yang dipakai
+        example: AKG MPASI 12-23 bulan (dengan ASI)
         type: string
     type: object
   nutrilog.FoodLogDTO:
     properties:
       child_id:
+        example: 550e8400-e29b-41d4-a716-446655440001
         type: string
       created_at:
+        example: "2026-11-29T08:00:00Z"
         type: string
       id:
+        example: 550e8400-e29b-41d4-a716-446655440020
         type: string
       items:
         items:
           $ref: '#/definitions/nutrilog.FoodLogItem'
         type: array
       logged_date:
+        example: "2026-11-29"
         type: string
       meal_time:
+        enum:
+        - pagi
+        - siang
+        - sore
+        - malam
+        - snack
+        example: pagi
         type: string
       raw_text:
+        example: bubur beras 4 sdm
         type: string
       total_nutrients:
         $ref: '#/definitions/datasets.Nutrients'
@@ -679,18 +981,32 @@ definitions:
   nutrilog.FoodLogItem:
     properties:
       amount:
+        description: Jumlah takaran URT (> 0)
+        example: 4
         type: number
       grams:
+        description: Hasil konversi ke gram bersih (BDD)
+        example: 60
         type: number
       input_name:
+        description: Nama bahan yang dikenali dari teks input
+        example: bubur beras
         type: string
       nutrients:
-        $ref: '#/definitions/datasets.Nutrients'
+        allOf:
+        - $ref: '#/definitions/datasets.Nutrients'
+        description: Kandungan 10 zat gizi terhitung deterministik dari TKPI
       tkpi_food_id:
+        description: Kode pangan resmi TKPI Kemenkes
+        example: AR001
         type: string
       tkpi_food_name:
+        description: Nama resmi pangan di TKPI
+        example: Beras giling, masak, nasi
         type: string
       unit:
+        description: Satuan takaran URT (sdm, sdt, butir, potong, g, ml, dll.)
+        example: sdm
         type: string
     required:
     - amount
@@ -701,25 +1017,44 @@ definitions:
   nutrilog.NutrientProgress:
     properties:
       consumed:
+        description: Total asupan hari ini
+        example: 3.2
         type: number
       deficit:
+        description: Kekurangan menuju target AKG
+        example: 3.8
         type: number
       is_low:
+        description: Bernilai true jika asupan < 80% target AKG
+        example: true
         type: boolean
       key:
+        description: Kunci zat gizi (energy_kcal, protein_g, animal_protein_g, fat_g,
+          carbs_g, iron_mg, zinc_mg, calcium_mg, vitamin_a_mcg, vitamin_c_mg)
+        example: iron_mg
         type: string
       label:
+        description: Nama zat gizi dalam bahasa Indonesia
+        example: Zat Besi
         type: string
       percentage:
+        description: Persentase pemenuhan target (0-100+)
+        example: 45.71
         type: number
       target:
+        description: Target harian AKG (disesuaikan usia & status ASI)
+        example: 7
         type: number
       unit:
+        description: Satuan zat gizi (kkal, g, mg, mcg)
+        example: mg
         type: string
     type: object
   nutrilog.ParseFoodRequest:
     properties:
       text:
+        description: Catatan makanan bebas bahasa Indonesia (2-500 karakter)
+        example: makan pagi bubur beras 4 sdm sama 1 butir telur ayam rebus
         maxLength: 500
         minLength: 2
         type: string
@@ -729,18 +1064,28 @@ definitions:
   nutrilog.ParseFoodResponse:
     properties:
       disclaimer:
+        description: Disclaimer sumber TKPI & URT
         type: string
       items:
+        description: Daftar kandidat item TKPI untuk dikonfirmasi pengguna
         items:
           $ref: '#/definitions/nutrilog.FoodLogItem'
         type: array
       parser_used:
-        description: '"groq" | "fallback_rule"'
+        description: 'Parser yang dipakai: groq (LLM) | fallback_rule (regex lokal)'
+        enum:
+        - groq
+        - fallback_rule
+        example: groq
         type: string
       raw_text:
+        description: Teks input asli
+        example: makan pagi bubur beras 4 sdm sama 1 butir telur ayam rebus
         type: string
       total:
-        $ref: '#/definitions/datasets.Nutrients'
+        allOf:
+        - $ref: '#/definitions/datasets.Nutrients'
+        description: Total akumulasi 10 zat gizi seluruh item
     type: object
   nutrilog.UpdateFoodLogRequest:
     properties:
@@ -756,8 +1101,10 @@ definitions:
         - sore
         - malam
         - snack
+        example: siang
         type: string
       raw_text:
+        example: nasi tim dan telur
         type: string
     required:
     - items
@@ -765,8 +1112,9 @@ definitions:
     type: object
 info:
   contact: {}
-  description: Asisten gizi harian & pencegahan stunting untuk anak usia 6–24 bulan
-    (G-Growth, G-NutriLog, G-Menu).
+  description: |-
+    REST API Geazy untuk pemantauan pertumbuhan anak, pencatatan gizi harian, dan rekomendasi MPASI anak usia 6–24 bulan (0–59 bulan untuk kurva WHO).
+    Semua angka gizi (TKPI/AKG/URT) dan Z-Score WHO LMS (TB/U, BB/TB, BB/U) dihitung deterministik; model machine learning hanya digunakan pada G-Growth untuk peringatan dini gagal tumbuh (60–180 hari) setelah minimal 2 pengukuran, dan LLM (Groq) hanya untuk parsing catatan makan serta instruksi resep.
   title: Geazy Backend API
   version: "1.0"
 paths:
@@ -774,6 +1122,9 @@ paths:
     post:
       consumes:
       - application/json
+      description: Mengubah kata sandi akun yang sedang login dengan memverifikasi
+        old_password dan menyetel new_password (minimal 10 karakter, berbeda dari
+        kata sandi lama).
       parameters:
       - description: Current and new password
         in: body
@@ -794,11 +1145,16 @@ paths:
                   $ref: '#/definitions/auth.MessageResponse'
               type: object
         "400":
-          description: Bad Request
+          description: Kata sandi lama salah, kata sandi sama, atau kata sandi baru
+            terlalu lemah
           schema:
             $ref: '#/definitions/httpx.WebResponse'
         "401":
-          description: Unauthorized
+          description: Token tidak valid atau tidak disertakan
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "429":
+          description: Melebihi batas rate limit (10 permintaan/jam per user)
           schema:
             $ref: '#/definitions/httpx.WebResponse'
       security:
@@ -810,6 +1166,9 @@ paths:
     post:
       consumes:
       - application/json
+      description: Mengirim kode OTP 5 digit untuk reset kata sandi ke email terdaftar
+        dengan cooldown 60 detik. Di non-production tanpa SMTP, field dev_otp disertakan
+        pada response.
       parameters:
       - description: Account email
         in: body
@@ -830,185 +1189,22 @@ paths:
                   $ref: '#/definitions/auth.MessageResponse'
               type: object
         "400":
-          description: Bad Request
+          description: Format email tidak valid
           schema:
             $ref: '#/definitions/httpx.WebResponse'
         "429":
-          description: Too Many Requests
+          description: Cooldown OTP aktif atau rate limit
           schema:
             $ref: '#/definitions/httpx.WebResponse'
       summary: Request a 5-digit password reset OTP by email
       tags:
       - Auth
-  /api/v1/auth/google/callback:
-    get:
-      parameters:
-      - description: Authorization code
-        in: query
-        name: code
-        type: string
-      - description: OAuth state
-        in: query
-        name: state
-        type: string
-      - description: Provider error
-        in: query
-        name: error
-        type: string
-      responses:
-        "302":
-          description: Found
-      summary: Google OAuth callback
-      tags:
-      - Auth
-  /api/v1/auth/google/start:
-    get:
-      responses:
-        "302":
-          description: Found
-      summary: Start Google OAuth (PKCE + state)
-      tags:
-      - Auth
-  /api/v1/auth/login:
+  /api/v1/auth/forgot-password/resend:
     post:
       consumes:
       - application/json
-      parameters:
-      - description: Login payload
-        in: body
-        name: request
-        required: true
-        schema:
-          $ref: '#/definitions/auth.LoginRequest'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            allOf:
-            - $ref: '#/definitions/httpx.WebResponse'
-            - properties:
-                data:
-                  $ref: '#/definitions/auth.AuthResponse'
-              type: object
-        "401":
-          description: Unauthorized
-          schema:
-            $ref: '#/definitions/httpx.WebResponse'
-      summary: Authenticate user and issue access + refresh tokens
-      tags:
-      - Auth
-  /api/v1/auth/logout:
-    post:
-      consumes:
-      - application/json
-      parameters:
-      - description: Optional refresh token for non-browser clients
-        in: body
-        name: request
-        schema:
-          $ref: '#/definitions/auth.RefreshRequest'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/httpx.WebResponse'
-      summary: Revoke the current refresh token and clear its cookie
-      tags:
-      - Auth
-  /api/v1/auth/me:
-    get:
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            allOf:
-            - $ref: '#/definitions/httpx.WebResponse'
-            - properties:
-                data:
-                  $ref: '#/definitions/auth.UserDTO'
-              type: object
-        "401":
-          description: Unauthorized
-          schema:
-            $ref: '#/definitions/httpx.WebResponse'
-      security:
-      - BearerAuth: []
-      summary: Get current authenticated user profile
-      tags:
-      - Auth
-  /api/v1/auth/refresh:
-    post:
-      consumes:
-      - application/json
-      parameters:
-      - description: Optional refresh token for non-browser clients
-        in: body
-        name: request
-        schema:
-          $ref: '#/definitions/auth.RefreshRequest'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            allOf:
-            - $ref: '#/definitions/httpx.WebResponse'
-            - properties:
-                data:
-                  $ref: '#/definitions/auth.AuthResponse'
-              type: object
-        "401":
-          description: Unauthorized
-          schema:
-            $ref: '#/definitions/httpx.WebResponse'
-      summary: Rotate refresh token and issue new access token
-      tags:
-      - Auth
-  /api/v1/auth/register:
-    post:
-      consumes:
-      - application/json
-      parameters:
-      - description: Registration payload
-        in: body
-        name: request
-        required: true
-        schema:
-          $ref: '#/definitions/auth.RegisterRequest'
-      produces:
-      - application/json
-      responses:
-        "201":
-          description: Created
-          schema:
-            allOf:
-            - $ref: '#/definitions/httpx.WebResponse'
-            - properties:
-                data:
-                  $ref: '#/definitions/auth.AuthResponse'
-              type: object
-        "400":
-          description: Bad Request
-          schema:
-            $ref: '#/definitions/httpx.WebResponse'
-        "409":
-          description: Conflict
-          schema:
-            $ref: '#/definitions/httpx.WebResponse'
-      summary: Register a parent account
-      tags:
-      - Auth
-  /api/v1/auth/resend-otp:
-    post:
-      consumes:
-      - application/json
+      description: Mengirim ulang OTP 5 digit untuk reset kata sandi dengan cooldown
+        60 detik. Tersedia juga melalui alias POST /api/v1/auth/forgot-password/resend.
       parameters:
       - description: Account email
         in: body
@@ -1029,11 +1225,261 @@ paths:
                   $ref: '#/definitions/auth.MessageResponse'
               type: object
         "400":
-          description: Bad Request
+          description: Format email tidak valid
           schema:
             $ref: '#/definitions/httpx.WebResponse'
         "429":
-          description: Too Many Requests
+          description: Cooldown OTP aktif atau rate limit
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+      summary: Resend 5-digit OTP code for password reset with cooldown enforcement
+      tags:
+      - Auth
+  /api/v1/auth/google/callback:
+    get:
+      description: 'Callback OAuth dari Google: memvalidasi state dan code verifier
+        PKCE, menyetel cookie HttpOnly geazy_refresh, lalu me-redirect ke FRONTEND_URL/auth/callback?status=success
+        (atau ?error=...). FE selanjutnya memanggil POST /api/v1/auth/refresh untuk
+        memperoleh access_token.'
+      parameters:
+      - description: Authorization code
+        in: query
+        name: code
+        type: string
+      - description: OAuth state
+        in: query
+        name: state
+        type: string
+      - description: Provider error
+        in: query
+        name: error
+        type: string
+      responses:
+        "302":
+          description: Redirect ke halaman callback frontend
+          schema:
+            type: string
+      summary: Google OAuth callback
+      tags:
+      - Auth
+  /api/v1/auth/google/start:
+    get:
+      description: Memulai alur login Google OAuth 2.0 dengan PKCE dan state cookie,
+        lalu me-redirect browser ke halaman persetujuan Google.
+      responses:
+        "302":
+          description: Redirect ke Google OAuth consent screen atau ke frontend dengan
+            ?error=...
+          schema:
+            type: string
+      summary: Start Google OAuth (PKCE + state)
+      tags:
+      - Auth
+  /api/v1/auth/login:
+    post:
+      consumes:
+      - application/json
+      description: Autentikasi email dan kata sandi. Mengembalikan access_token JWT
+        di body dan menyetel refresh_token pada cookie HttpOnly (geazy_refresh). Login
+        ditolak dengan 403 (EMAIL_NOT_VERIFIED) jika email belum diverifikasi OTP.
+      parameters:
+      - description: Login payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/auth.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.WebResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/auth.AuthResponse'
+              type: object
+        "400":
+          description: Payload tidak valid
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "401":
+          description: Email atau kata sandi salah (INVALID_CREDENTIALS)
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "403":
+          description: Email belum diverifikasi OTP (EMAIL_NOT_VERIFIED)
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "429":
+          description: Melebihi batas percobaan login
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+      summary: Authenticate user and issue access + refresh tokens
+      tags:
+      - Auth
+  /api/v1/auth/logout:
+    post:
+      consumes:
+      - application/json
+      description: Mencabut refresh token aktif, memasukkan access token ke blacklist
+        Redis jika header Authorization disertakan, dan menghapus cookie geazy_refresh.
+      parameters:
+      - description: Optional refresh token for non-browser clients
+        in: body
+        name: request
+        schema:
+          $ref: '#/definitions/auth.RefreshRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.WebResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/auth.LogoutResponse'
+              type: object
+      summary: Revoke the current refresh token and clear its cookie
+      tags:
+      - Auth
+  /api/v1/auth/me:
+    get:
+      description: Mengembalikan profil pengguna yang sedang terautentikasi berdasarkan
+        JWT access token.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.WebResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/auth.UserDTO'
+              type: object
+        "401":
+          description: Token tidak valid atau sudah di-logout
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "404":
+          description: Pengguna tidak ditemukan
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+      security:
+      - BearerAuth: []
+      summary: Get current authenticated user profile
+      tags:
+      - Auth
+  /api/v1/auth/refresh:
+    post:
+      consumes:
+      - application/json
+      description: Melakukan rotasi refresh token (diambil otomatis dari HttpOnly
+        cookie geazy_refresh atau body refresh_token untuk klien non-browser) dan
+        menerbitkan access_token baru.
+      parameters:
+      - description: Optional refresh token for non-browser clients
+        in: body
+        name: request
+        schema:
+          $ref: '#/definitions/auth.RefreshRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.WebResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/auth.AuthResponse'
+              type: object
+        "401":
+          description: Refresh token tidak valid atau sesi berakhir (INVALID_REFRESH_TOKEN)
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+      summary: Rotate refresh token and issue new access token
+      tags:
+      - Auth
+  /api/v1/auth/register:
+    post:
+      consumes:
+      - application/json
+      description: Mendaftarkan akun orang tua baru dengan kata sandi Argon2id (minimal
+        10 karakter) dan mengirimkan kode OTP 5 digit ke email untuk verifikasi sebelum
+        login pertama.
+      parameters:
+      - description: Registration payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/auth.RegisterRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.WebResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/auth.RegisterResponse'
+              type: object
+        "400":
+          description: Payload tidak valid atau kata sandi lemah
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "409":
+          description: Email sudah terdaftar (EMAIL_EXISTS)
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "429":
+          description: Melebihi batas rate limit
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+      summary: Register a parent account
+      tags:
+      - Auth
+  /api/v1/auth/resend-otp:
+    post:
+      consumes:
+      - application/json
+      description: Mengirim ulang OTP 5 digit untuk reset kata sandi dengan cooldown
+        60 detik. Tersedia juga melalui alias POST /api/v1/auth/forgot-password/resend.
+      parameters:
+      - description: Account email
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/auth.ResendOTPRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.WebResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/auth.MessageResponse'
+              type: object
+        "400":
+          description: Format email tidak valid
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "429":
+          description: Cooldown OTP aktif atau rate limit
           schema:
             $ref: '#/definitions/httpx.WebResponse'
       summary: Resend 5-digit OTP code for password reset with cooldown enforcement
@@ -1043,6 +1489,8 @@ paths:
     post:
       consumes:
       - application/json
+      description: Mengirim ulang kode OTP verifikasi email 5 digit dengan cooldown
+        60 detik di Redis.
       parameters:
       - description: Email payload
         in: body
@@ -1062,6 +1510,14 @@ paths:
                 data:
                   $ref: '#/definitions/auth.MessageResponse'
               type: object
+        "400":
+          description: Email tidak valid
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "429":
+          description: Cooldown OTP aktif atau rate limit (COOLDOWN_ACTIVE / RATE_LIMITED)
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
       summary: Resend account verification OTP
       tags:
       - Auth
@@ -1069,6 +1525,9 @@ paths:
     post:
       consumes:
       - application/json
+      description: Mengganti kata sandi pengguna dengan reset_token sekali pakai dari
+        /auth/verify-otp (atau token tautan reset) dan mencabut cookie refresh token
+        lama.
       parameters:
       - description: Reset token and new password
         in: body
@@ -1089,7 +1548,8 @@ paths:
                   $ref: '#/definitions/auth.MessageResponse'
               type: object
         "400":
-          description: Bad Request
+          description: Token reset tidak valid/kedaluwarsa atau kata sandi baru terlalu
+            lemah
           schema:
             $ref: '#/definitions/httpx.WebResponse'
       summary: Set a new password using a single-use reset token
@@ -1099,6 +1559,8 @@ paths:
     post:
       consumes:
       - application/json
+      description: Memverifikasi alamat email menggunakan OTP 5 digit dari pendaftaran
+        dan langsung menerbitkan session login (access_token + HttpOnly refresh cookie).
       parameters:
       - description: Verification payload
         in: body
@@ -1119,11 +1581,11 @@ paths:
                   $ref: '#/definitions/auth.AuthResponse'
               type: object
         "400":
-          description: Bad Request
+          description: Kode OTP salah atau kedaluwarsa (INVALID_OTP)
           schema:
             $ref: '#/definitions/httpx.WebResponse'
         "429":
-          description: Too Many Requests
+          description: OTP terkunci atau rate limit (OTP_LOCKED / RATE_LIMITED)
           schema:
             $ref: '#/definitions/httpx.WebResponse'
       summary: Verify user email using 5-digit OTP
@@ -1133,6 +1595,8 @@ paths:
     post:
       consumes:
       - application/json
+      description: Memverifikasi kode OTP 5 digit reset kata sandi dan mengembalikan
+        reset_token sekali pakai untuk dikirim ke POST /api/v1/auth/reset-password.
       parameters:
       - description: Email and 5-digit OTP code
         in: body
@@ -1150,10 +1614,14 @@ paths:
             - $ref: '#/definitions/httpx.WebResponse'
             - properties:
                 data:
-                  type: object
+                  $ref: '#/definitions/auth.VerifyOTPResponse'
               type: object
         "400":
-          description: Bad Request
+          description: Kode OTP salah atau kedaluwarsa (INVALID_OTP)
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "429":
+          description: OTP terkunci karena terlalu banyak percobaan salah (OTP_LOCKED)
           schema:
             $ref: '#/definitions/httpx.WebResponse'
       summary: Verify 5-digit OTP code for password reset
@@ -1161,6 +1629,8 @@ paths:
       - Auth
   /api/v1/children:
     get:
+      description: Mengambil seluruh daftar profil anak milik pengguna yang sedang
+        login beserta usia dan status kelayakan MPASI terkini.
       produces:
       - application/json
       responses:
@@ -1175,6 +1645,10 @@ paths:
                     $ref: '#/definitions/children.ChildDTO'
                   type: array
               type: object
+        "401":
+          description: Token tidak valid atau tidak disertakan
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
       security:
       - BearerAuth: []
       summary: List child profiles for current user
@@ -1183,6 +1657,9 @@ paths:
     post:
       consumes:
       - application/json
+      description: Membuat profil anak baru untuk pengguna yang sedang login. Backend
+        otomatis menghitung age_days, age_months, age_group (under_6m, mpasi_6_24m,
+        over_24m), dan mpasi_eligible (true jika usia 6-59 bulan).
       parameters:
       - description: Child profile payload
         in: body
@@ -1203,7 +1680,16 @@ paths:
                   $ref: '#/definitions/children.ChildDTO'
               type: object
         "400":
-          description: Bad Request
+          description: Payload atau tanggal lahir tidak valid (tidak boleh di masa
+            depan)
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "401":
+          description: Token tidak valid atau tidak disertakan
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "429":
+          description: Melebihi batas rate limit (30 permintaan/jam per user)
           schema:
             $ref: '#/definitions/httpx.WebResponse'
       security:
@@ -1213,6 +1699,8 @@ paths:
       - Children
   /api/v1/children/{childId}:
     delete:
+      description: Menghapus profil anak beserta seluruh data pertumbuhan, catatan
+        makan, dan pantry terkait.
       parameters:
       - description: Child UUID
         in: path
@@ -1226,12 +1714,26 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/httpx.WebResponse'
+        "400":
+          description: ID anak bukan UUID valid
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "401":
+          description: Token tidak valid atau tidak disertakan
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "404":
+          description: Profil anak tidak ditemukan
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
       security:
       - BearerAuth: []
       summary: Delete child profile
       tags:
       - Children
     get:
+      description: Mengambil detail satu profil anak berdasarkan childId milik pengguna
+        yang sedang login.
       parameters:
       - description: Child UUID
         in: path
@@ -1250,8 +1752,16 @@ paths:
                 data:
                   $ref: '#/definitions/children.ChildDTO'
               type: object
+        "400":
+          description: ID anak bukan UUID valid
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "401":
+          description: Token tidak valid atau tidak disertakan
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
         "404":
-          description: Not Found
+          description: Profil anak tidak ditemukan
           schema:
             $ref: '#/definitions/httpx.WebResponse'
       security:
@@ -1262,6 +1772,8 @@ paths:
     patch:
       consumes:
       - application/json
+      description: Memperbarui nama panggilan, tanggal lahir, jenis kelamin, atau
+        status menyusui profil anak.
       parameters:
       - description: Child UUID
         in: path
@@ -1286,6 +1798,18 @@ paths:
                 data:
                   $ref: '#/definitions/children.ChildDTO'
               type: object
+        "400":
+          description: Payload atau tanggal lahir tidak valid
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "401":
+          description: Token tidak valid atau tidak disertakan
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "404":
+          description: Profil anak tidak ditemukan
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
       security:
       - BearerAuth: []
       summary: Update child profile
@@ -1293,6 +1817,11 @@ paths:
       - Children
   /api/v1/children/{childId}/growth:
     get:
+      description: Mengembalikan seluruh riwayat pengukuran anak terurut dari yang
+        paling baru (measured_at DESC, created_at DESC). Index ke-0 selalu merupakan
+        pengukuran terbaru untuk kartu ringkasan Dashboard & Growth. Gunakan field
+        risk_level, risk_source, model_score (nullable), risk_reasons, serta z_tbu/z_bbtb/z_bbu
+        dan status WHO.
       parameters:
       - description: Child UUID
         in: path
@@ -1313,6 +1842,18 @@ paths:
                     $ref: '#/definitions/growth.GrowthRecordDTO'
                   type: array
               type: object
+        "400":
+          description: ID anak tidak valid
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "401":
+          description: Token tidak valid atau tidak disertakan
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "404":
+          description: Profil anak tidak ditemukan
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
       security:
       - BearerAuth: []
       summary: List growth records for a child
@@ -1321,6 +1862,13 @@ paths:
     post:
       consumes:
       - application/json
+      description: Menyimpan pengukuran baru, menghitung Z-score WHO LMS (TB/U, BB/TB,
+        BB/U) secara deterministik, lalu mengevaluasi peringatan dini. Jika baru 1
+        pengukuran maka risk_source="single_record" dan model_score=null; mulai pengukuran
+        ke-2, model ML memprediksi risiko stunting 60-180 hari ke depan (model_score)
+        dan digabungkan dengan aturan 1T/2T Posyandu serta penurunan Z-score. Jika
+        tanggal pengukuran disisipkan mundur (backdated), timeline risiko seluruh
+        catatan anak dihitung ulang (FE disarankan me-refresh GET /growth).
       parameters:
       - description: Child UUID
         in: path
@@ -1345,6 +1893,23 @@ paths:
                 data:
                   $ref: '#/definitions/growth.GrowthRecordDTO'
               type: object
+        "400":
+          description: Payload tidak valid, tanggal salah, nilai antropometri tidak
+            realistis, atau usia di luar 0-5 tahun WHO
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "401":
+          description: Token tidak valid atau tidak disertakan
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "404":
+          description: Profil anak tidak ditemukan
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "429":
+          description: Melebihi batas rate limit (60 permintaan/jam per user)
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
       security:
       - BearerAuth: []
       summary: Record growth measurement and compute WHO Z-scores + early warning
@@ -1352,6 +1917,8 @@ paths:
       - G-Growth
   /api/v1/children/{childId}/menu/pantry:
     get:
+      description: Mengambil daftar ingredient_key bahan makanan yang tersimpan di
+        pantry anak.
       parameters:
       - description: Child UUID
         in: path
@@ -1364,6 +1931,23 @@ paths:
         "200":
           description: OK
           schema:
+            allOf:
+            - $ref: '#/definitions/httpx.WebResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/menu.PantryResponse'
+              type: object
+        "400":
+          description: ID anak tidak valid
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "401":
+          description: Token tidak valid atau tidak disertakan
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "404":
+          description: Profil anak tidak ditemukan
+          schema:
             $ref: '#/definitions/httpx.WebResponse'
       security:
       - BearerAuth: []
@@ -1373,6 +1957,8 @@ paths:
     put:
       consumes:
       - application/json
+      description: Menyimpan atau mengganti seluruh daftar bahan pantry yang dimiliki
+        di rumah untuk profil anak tertentu (validasi terhadap daftar GET /menu/ingredients).
       parameters:
       - description: Child UUID
         in: path
@@ -1391,6 +1977,23 @@ paths:
         "200":
           description: OK
           schema:
+            allOf:
+            - $ref: '#/definitions/httpx.WebResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/menu.PantryResponse'
+              type: object
+        "400":
+          description: ID anak atau pilihan bahan makanan tidak valid
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "401":
+          description: Token tidak valid atau tidak disertakan
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "404":
+          description: Profil anak tidak ditemukan
+          schema:
             $ref: '#/definitions/httpx.WebResponse'
       security:
       - BearerAuth: []
@@ -1401,6 +2004,9 @@ paths:
     post:
       consumes:
       - application/json
+      description: Mencatat resep MPASI yang sudah dimasak/diberikan ke dalam riwayat
+        G-NutriLog anak dengan pengali porsi (default 1.0) dan otomatis memperbarui
+        progres gizi harian.
       parameters:
       - description: Child UUID
         in: path
@@ -1430,6 +2036,23 @@ paths:
                 data:
                   $ref: '#/definitions/nutrilog.FoodLogDTO'
               type: object
+        "400":
+          description: ID anak, tanggal, porsi, atau meal_time tidak valid
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "401":
+          description: Token tidak valid atau tidak disertakan
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "404":
+          description: Resep atau profil anak tidak ditemukan
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "422":
+          description: Resep belum sesuai usia anak atau usia di luar rentang MPASI
+            (6-59 bulan)
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
       security:
       - BearerAuth: []
       summary: Mark recommended recipe as cooked/given and record it into G-NutriLog
@@ -1439,6 +2062,11 @@ paths:
     post:
       consumes:
       - application/json
+      description: Merekomendasikan maksimal 3 resep MPASI Kemenkes aman-usia berdasarkan
+        kecocokan bahan pantry, defisit 10 zat gizi harian dari G-NutriLog, serta
+        status risiko G-Growth terbaru. Jika growth_risk_level anak adalah YELLOW
+        atau RED, field priority_boosted bernilai true dan bobot kalori serta protein
+        hewani dinaikkan otomatis. Hanya tersedia untuk anak usia 6-59 bulan.
       parameters:
       - description: Child UUID
         in: path
@@ -1463,6 +2091,26 @@ paths:
                 data:
                   $ref: '#/definitions/menu.RecommendMenuResponse'
               type: object
+        "400":
+          description: ID anak, tanggal, atau bahan pantry tidak valid
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "401":
+          description: Token tidak valid atau tidak disertakan
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "404":
+          description: Profil anak tidak ditemukan
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "422":
+          description: Usia anak di luar rentang MPASI / AKG (6-59 bulan)
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "429":
+          description: Melebihi batas rate limit (60 permintaan/jam per user)
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
       security:
       - BearerAuth: []
       summary: Recommend top 3 age-safe MPASI menus closing today's nutrient gaps
@@ -1472,6 +2120,9 @@ paths:
     post:
       consumes:
       - application/json
+      description: Menyimpan catatan makan terkonfirmasi dan menghitung ulang 10 zat
+        gizi secara deterministik berdasarkan data TKPI (hanya untuk anak usia 6-59
+        bulan).
       parameters:
       - description: Child UUID
         in: path
@@ -1496,6 +2147,22 @@ paths:
                 data:
                   $ref: '#/definitions/nutrilog.FoodLogDTO'
               type: object
+        "400":
+          description: ID anak, tanggal, atau item bahan makanan tidak valid
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "401":
+          description: Token tidak valid atau tidak disertakan
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "404":
+          description: Profil anak tidak ditemukan
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "422":
+          description: Usia anak di luar rentang MPASI (6-59 bulan)
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
       security:
       - BearerAuth: []
       summary: Save confirmed food log items and compute deterministic TKPI nutrients
@@ -1503,6 +2170,8 @@ paths:
       - G-NutriLog
   /api/v1/children/{childId}/nutrilog/history:
     get:
+      description: Mengambil riwayat catatan makan terbaru milik anak (default maksimal
+        30 catatan).
       parameters:
       - description: Child UUID
         in: path
@@ -1527,6 +2196,18 @@ paths:
                     $ref: '#/definitions/nutrilog.FoodLogDTO'
                   type: array
               type: object
+        "400":
+          description: ID anak tidak valid
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "401":
+          description: Token tidak valid atau tidak disertakan
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "404":
+          description: Profil anak tidak ditemukan
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
       security:
       - BearerAuth: []
       summary: List recent food logs for a child
@@ -1534,6 +2215,9 @@ paths:
       - G-NutriLog
   /api/v1/children/{childId}/nutrilog/summary:
     get:
+      description: Menghitung ringkasan asupan 10 zat gizi anak pada tanggal tertentu
+        dan membandingkannya dengan target AKG Kemenkes (mempertimbangkan usia anak
+        dan status menyusui) serta menandai zat gizi defisit (<80% target) di low_nutrients.
       parameters:
       - description: Child UUID
         in: path
@@ -1556,6 +2240,22 @@ paths:
                 data:
                   $ref: '#/definitions/nutrilog.DailySummaryDTO'
               type: object
+        "400":
+          description: ID anak atau tanggal tidak valid
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "401":
+          description: Token tidak valid atau tidak disertakan
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "404":
+          description: Profil anak tidak ditemukan
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "422":
+          description: Usia anak di luar rentang referensi AKG
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
       security:
       - BearerAuth: []
       summary: Get daily nutrition intake vs AKG target and nutrient gaps
@@ -1563,6 +2263,8 @@ paths:
       - G-NutriLog
   /api/v1/foods/search:
     get:
+      description: Mencari bahan pangan dari database TKPI Kemenkes secara manual
+        untuk dipilih atau ditambahkan ke catatan makan.
       parameters:
       - description: Search keyword
         in: query
@@ -1587,6 +2289,14 @@ paths:
                     $ref: '#/definitions/datasets.TKPIFood'
                   type: array
               type: object
+        "401":
+          description: Token tidak valid atau tidak disertakan
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "429":
+          description: Melebihi batas rate limit (120 permintaan/menit per user)
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
       security:
       - BearerAuth: []
       summary: Search TKPI food composition database manually
@@ -1594,6 +2304,10 @@ paths:
       - G-NutriLog
   /api/v1/growth/{recordId}:
     delete:
+      description: Menghapus satu catatan pertumbuhan dan menghitung ulang status
+        peringatan dini pada catatan-catatan tersisa (misalnya jika tersisa 1 catatan,
+        statusnya kembali ke single_record). FE perlu me-refresh GET /children/{childId}/growth
+        setelah berhasil.
       parameters:
       - description: Growth Record UUID
         in: path
@@ -1607,6 +2321,18 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/httpx.WebResponse'
+        "400":
+          description: ID catatan tidak valid
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "401":
+          description: Token tidak valid atau tidak disertakan
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "404":
+          description: Catatan pertumbuhan tidak ditemukan
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
       security:
       - BearerAuth: []
       summary: Delete a growth record
@@ -1615,6 +2341,9 @@ paths:
     patch:
       consumes:
       - application/json
+      description: Memperbarui catatan pengukuran, menghitung ulang Z-score WHO, dan
+        mengevaluasi ulang seluruh timeline risiko anak setelah tanggal perubahan.
+        FE perlu me-refresh daftar GET /children/{childId}/growth setelah berhasil.
       parameters:
       - description: Growth Record UUID
         in: path
@@ -1639,6 +2368,18 @@ paths:
                 data:
                   $ref: '#/definitions/growth.GrowthRecordDTO'
               type: object
+        "400":
+          description: Payload atau tanggal/usia/antropometri tidak valid
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "401":
+          description: Token tidak valid atau tidak disertakan
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "404":
+          description: Catatan pertumbuhan tidak ditemukan
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
       security:
       - BearerAuth: []
       summary: Update a growth record and recalculate Z-scores
@@ -1646,6 +2387,8 @@ paths:
       - G-Growth
   /api/v1/menu/ingredients:
     get:
+      description: Mengembalikan katalog bahan pangan rumah tangga umum untuk checklist
+        pantry G-Menu (terhubung ke kode TKPI dan sinonim bahan).
       produces:
       - application/json
       responses:
@@ -1660,6 +2403,10 @@ paths:
                     $ref: '#/definitions/datasets.HouseholdIngredient'
                   type: array
               type: object
+        "401":
+          description: Token tidak valid atau tidak disertakan
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
       security:
       - BearerAuth: []
       summary: List common household MPASI ingredients for G-Menu checklist
@@ -1667,6 +2414,10 @@ paths:
       - G-Menu
   /api/v1/menu/recipes/{recipeId}:
     get:
+      description: Mengambil detail resep lengkap dengan takaran URT + gram dan nilai
+        10 zat gizi TKPI. Jika query child_id disertakan, sistem memvalidasi keamanan
+        usia anak dan menyesuaikan tekstur serta langkah memasak (steps_source="groq"
+        atau fallback "base_dataset").
       parameters:
       - description: Recipe ID (e.g. mpasi_001)
         in: path
@@ -1689,6 +2440,23 @@ paths:
                 data:
                   $ref: '#/definitions/menu.RecipeDetailDTO'
               type: object
+        "400":
+          description: child_id tidak valid atau resep belum aman untuk usia anak
+            (UNSAFE_FOR_AGE)
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "401":
+          description: Token tidak valid atau tidak disertakan
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "404":
+          description: Resep atau profil anak tidak ditemukan
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "429":
+          description: Melebihi batas rate limit (60 permintaan/jam per user)
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
       security:
       - BearerAuth: []
       summary: Get MPASI recipe detail with age-appropriate steps (Groq) and TKPI
@@ -1697,6 +2465,7 @@ paths:
       - G-Menu
   /api/v1/nutrilog/{logId}:
     delete:
+      description: Menghapus satu entri catatan makanan dari riwayat anak.
       parameters:
       - description: Food Log UUID
         in: path
@@ -1710,6 +2479,18 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/httpx.WebResponse'
+        "400":
+          description: ID catatan tidak valid
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "401":
+          description: Token tidak valid atau tidak disertakan
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "404":
+          description: Catatan makanan tidak ditemukan
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
       security:
       - BearerAuth: []
       summary: Delete a food log entry
@@ -1718,6 +2499,8 @@ paths:
     patch:
       consumes:
       - application/json
+      description: Memperbarui catatan makan yang sudah tersimpan dan menghitung ulang
+        total zat gizi TKPI-nya.
       parameters:
       - description: Food Log UUID
         in: path
@@ -1742,6 +2525,18 @@ paths:
                 data:
                   $ref: '#/definitions/nutrilog.FoodLogDTO'
               type: object
+        "400":
+          description: ID catatan atau item bahan makanan tidak valid
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "401":
+          description: Token tidak valid atau tidak disertakan
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "404":
+          description: Catatan makanan tidak ditemukan
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
       security:
       - BearerAuth: []
       summary: Update an existing food log and recalculate TKPI nutrients
@@ -1751,6 +2546,10 @@ paths:
     post:
       consumes:
       - application/json
+      description: 'Menerjemahkan catatan makan bebas orang tua (misal: "bubur 4 sdm
+        + 1 telur") menjadi kandidat pangan TKPI dan gram URT menggunakan Groq LLM
+        (fallback otomatis ke parser regex lokal jika offline). Endpoint ini hanya
+        mem-parsing preview; untuk menyimpan ke database panggil POST /children/{childId}/nutrilog.'
       parameters:
       - description: Free-text meal description
         in: body
@@ -1770,6 +2569,18 @@ paths:
                 data:
                   $ref: '#/definitions/nutrilog.ParseFoodResponse'
               type: object
+        "400":
+          description: Teks deskripsi makanan kosong atau terlalu panjang (2-500 karakter)
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "401":
+          description: Token tidak valid atau tidak disertakan
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
+        "429":
+          description: Melebihi batas rate limit (30 permintaan/jam per user)
+          schema:
+            $ref: '#/definitions/httpx.WebResponse'
       security:
       - BearerAuth: []
       summary: Parse free-text meal note into TKPI items + URT grams using Groq LLM
@@ -1777,7 +2588,25 @@ paths:
       - G-NutriLog
 securityDefinitions:
   BearerAuth:
+    description: 'Masukkan JWT access token dengan format: Bearer <token>'
     in: header
     name: Authorization
     type: apiKey
 swagger: "2.0"
+tags:
+- description: Registrasi, verifikasi email OTP, login JWT + HttpOnly refresh cookie,
+    Google OAuth (PKCE), dan manajemen kata sandi.
+  name: Auth
+- description: Manajemen profil anak (tanggal lahir, jenis kelamin, status ASI) sebagai
+    acuan rentang usia MPASI, AKG, dan kurva WHO.
+  name: Children
+- description: Evaluasi antropometri WHO LMS (TB/U, BB/TB, BB/U) dan peringatan dini
+    risiko gagal tumbuh (model ML LogisticRegression + aturan 1T/2T Posyandu).
+  name: G-Growth
+- description: Parsing catatan makan bahasa alami ke pangan TKPI + gram URT, serta
+    ringkasan kecukupan 10 zat gizi harian terhadap AKG Kemenkes.
+  name: G-NutriLog
+- description: Pengelolaan bahan pantry rumah tangga dan rekomendasi 3 menu MPASI
+    aman-usia penutup defisit gizi (termasuk priority boost energi & protein hewani
+    saat risiko G-Growth YELLOW/RED).
+  name: G-Menu

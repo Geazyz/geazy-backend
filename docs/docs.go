@@ -22,6 +22,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
+                "description": "Mengubah kata sandi akun yang sedang login dengan memverifikasi old_password dan menyetel new_password (minimal 10 karakter, berbeda dari kata sandi lama).",
                 "consumes": [
                     "application/json"
                 ],
@@ -63,13 +64,19 @@ const docTemplate = `{
                         }
                     },
                     "400": {
-                        "description": "Bad Request",
+                        "description": "Kata sandi lama salah, kata sandi sama, atau kata sandi baru terlalu lemah",
                         "schema": {
                             "$ref": "#/definitions/httpx.WebResponse"
                         }
                     },
                     "401": {
-                        "description": "Unauthorized",
+                        "description": "Token tidak valid atau tidak disertakan",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Melebihi batas rate limit (10 permintaan/jam per user)",
                         "schema": {
                             "$ref": "#/definitions/httpx.WebResponse"
                         }
@@ -79,6 +86,7 @@ const docTemplate = `{
         },
         "/api/v1/auth/forgot-password": {
             "post": {
+                "description": "Mengirim kode OTP 5 digit untuk reset kata sandi ke email terdaftar dengan cooldown 60 detik. Di non-production tanpa SMTP, field dev_otp disertakan pada response.",
                 "consumes": [
                     "application/json"
                 ],
@@ -120,13 +128,13 @@ const docTemplate = `{
                         }
                     },
                     "400": {
-                        "description": "Bad Request",
+                        "description": "Format email tidak valid",
                         "schema": {
                             "$ref": "#/definitions/httpx.WebResponse"
                         }
                     },
                     "429": {
-                        "description": "Too Many Requests",
+                        "description": "Cooldown OTP aktif atau rate limit",
                         "schema": {
                             "$ref": "#/definitions/httpx.WebResponse"
                         }
@@ -134,286 +142,9 @@ const docTemplate = `{
                 }
             }
         },
-        "/api/v1/auth/google/callback": {
-            "get": {
-                "tags": [
-                    "Auth"
-                ],
-                "summary": "Google OAuth callback",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Authorization code",
-                        "name": "code",
-                        "in": "query"
-                    },
-                    {
-                        "type": "string",
-                        "description": "OAuth state",
-                        "name": "state",
-                        "in": "query"
-                    },
-                    {
-                        "type": "string",
-                        "description": "Provider error",
-                        "name": "error",
-                        "in": "query"
-                    }
-                ],
-                "responses": {
-                    "302": {
-                        "description": "Found"
-                    }
-                }
-            }
-        },
-        "/api/v1/auth/google/start": {
-            "get": {
-                "tags": [
-                    "Auth"
-                ],
-                "summary": "Start Google OAuth (PKCE + state)",
-                "responses": {
-                    "302": {
-                        "description": "Found"
-                    }
-                }
-            }
-        },
-        "/api/v1/auth/login": {
+        "/api/v1/auth/forgot-password/resend": {
             "post": {
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "Auth"
-                ],
-                "summary": "Authenticate user and issue access + refresh tokens",
-                "parameters": [
-                    {
-                        "description": "Login payload",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/auth.LoginRequest"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "allOf": [
-                                {
-                                    "$ref": "#/definitions/httpx.WebResponse"
-                                },
-                                {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/definitions/auth.AuthResponse"
-                                        }
-                                    }
-                                }
-                            ]
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "$ref": "#/definitions/httpx.WebResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/api/v1/auth/logout": {
-            "post": {
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "Auth"
-                ],
-                "summary": "Revoke the current refresh token and clear its cookie",
-                "parameters": [
-                    {
-                        "description": "Optional refresh token for non-browser clients",
-                        "name": "request",
-                        "in": "body",
-                        "schema": {
-                            "$ref": "#/definitions/auth.RefreshRequest"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/httpx.WebResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/api/v1/auth/me": {
-            "get": {
-                "security": [
-                    {
-                        "BearerAuth": []
-                    }
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "Auth"
-                ],
-                "summary": "Get current authenticated user profile",
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "allOf": [
-                                {
-                                    "$ref": "#/definitions/httpx.WebResponse"
-                                },
-                                {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/definitions/auth.UserDTO"
-                                        }
-                                    }
-                                }
-                            ]
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "$ref": "#/definitions/httpx.WebResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/api/v1/auth/refresh": {
-            "post": {
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "Auth"
-                ],
-                "summary": "Rotate refresh token and issue new access token",
-                "parameters": [
-                    {
-                        "description": "Optional refresh token for non-browser clients",
-                        "name": "request",
-                        "in": "body",
-                        "schema": {
-                            "$ref": "#/definitions/auth.RefreshRequest"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "allOf": [
-                                {
-                                    "$ref": "#/definitions/httpx.WebResponse"
-                                },
-                                {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/definitions/auth.AuthResponse"
-                                        }
-                                    }
-                                }
-                            ]
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "$ref": "#/definitions/httpx.WebResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/api/v1/auth/register": {
-            "post": {
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "Auth"
-                ],
-                "summary": "Register a parent account",
-                "parameters": [
-                    {
-                        "description": "Registration payload",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/auth.RegisterRequest"
-                        }
-                    }
-                ],
-                "responses": {
-                    "201": {
-                        "description": "Created",
-                        "schema": {
-                            "allOf": [
-                                {
-                                    "$ref": "#/definitions/httpx.WebResponse"
-                                },
-                                {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/definitions/auth.AuthResponse"
-                                        }
-                                    }
-                                }
-                            ]
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "$ref": "#/definitions/httpx.WebResponse"
-                        }
-                    },
-                    "409": {
-                        "description": "Conflict",
-                        "schema": {
-                            "$ref": "#/definitions/httpx.WebResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/api/v1/auth/resend-otp": {
-            "post": {
+                "description": "Mengirim ulang OTP 5 digit untuk reset kata sandi dengan cooldown 60 detik. Tersedia juga melalui alias POST /api/v1/auth/forgot-password/resend.",
                 "consumes": [
                     "application/json"
                 ],
@@ -455,13 +186,404 @@ const docTemplate = `{
                         }
                     },
                     "400": {
-                        "description": "Bad Request",
+                        "description": "Format email tidak valid",
                         "schema": {
                             "$ref": "#/definitions/httpx.WebResponse"
                         }
                     },
                     "429": {
-                        "description": "Too Many Requests",
+                        "description": "Cooldown OTP aktif atau rate limit",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/google/callback": {
+            "get": {
+                "description": "Callback OAuth dari Google: memvalidasi state dan code verifier PKCE, menyetel cookie HttpOnly geazy_refresh, lalu me-redirect ke FRONTEND_URL/auth/callback?status=success (atau ?error=...). FE selanjutnya memanggil POST /api/v1/auth/refresh untuk memperoleh access_token.",
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Google OAuth callback",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authorization code",
+                        "name": "code",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "OAuth state",
+                        "name": "state",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Provider error",
+                        "name": "error",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "302": {
+                        "description": "Redirect ke halaman callback frontend",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/google/start": {
+            "get": {
+                "description": "Memulai alur login Google OAuth 2.0 dengan PKCE dan state cookie, lalu me-redirect browser ke halaman persetujuan Google.",
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Start Google OAuth (PKCE + state)",
+                "responses": {
+                    "302": {
+                        "description": "Redirect ke Google OAuth consent screen atau ke frontend dengan ?error=...",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/login": {
+            "post": {
+                "description": "Autentikasi email dan kata sandi. Mengembalikan access_token JWT di body dan menyetel refresh_token pada cookie HttpOnly (geazy_refresh). Login ditolak dengan 403 (EMAIL_NOT_VERIFIED) jika email belum diverifikasi OTP.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Authenticate user and issue access + refresh tokens",
+                "parameters": [
+                    {
+                        "description": "Login payload",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/auth.LoginRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.WebResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/auth.AuthResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Payload tidak valid",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Email atau kata sandi salah (INVALID_CREDENTIALS)",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Email belum diverifikasi OTP (EMAIL_NOT_VERIFIED)",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Melebihi batas percobaan login",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/logout": {
+            "post": {
+                "description": "Mencabut refresh token aktif, memasukkan access token ke blacklist Redis jika header Authorization disertakan, dan menghapus cookie geazy_refresh.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Revoke the current refresh token and clear its cookie",
+                "parameters": [
+                    {
+                        "description": "Optional refresh token for non-browser clients",
+                        "name": "request",
+                        "in": "body",
+                        "schema": {
+                            "$ref": "#/definitions/auth.RefreshRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.WebResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/auth.LogoutResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/me": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Mengembalikan profil pengguna yang sedang terautentikasi berdasarkan JWT access token.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Get current authenticated user profile",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.WebResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/auth.UserDTO"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "401": {
+                        "description": "Token tidak valid atau sudah di-logout",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Pengguna tidak ditemukan",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/refresh": {
+            "post": {
+                "description": "Melakukan rotasi refresh token (diambil otomatis dari HttpOnly cookie geazy_refresh atau body refresh_token untuk klien non-browser) dan menerbitkan access_token baru.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Rotate refresh token and issue new access token",
+                "parameters": [
+                    {
+                        "description": "Optional refresh token for non-browser clients",
+                        "name": "request",
+                        "in": "body",
+                        "schema": {
+                            "$ref": "#/definitions/auth.RefreshRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.WebResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/auth.AuthResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "401": {
+                        "description": "Refresh token tidak valid atau sesi berakhir (INVALID_REFRESH_TOKEN)",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/register": {
+            "post": {
+                "description": "Mendaftarkan akun orang tua baru dengan kata sandi Argon2id (minimal 10 karakter) dan mengirimkan kode OTP 5 digit ke email untuk verifikasi sebelum login pertama.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Register a parent account",
+                "parameters": [
+                    {
+                        "description": "Registration payload",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/auth.RegisterRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.WebResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/auth.RegisterResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Payload tidak valid atau kata sandi lemah",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Email sudah terdaftar (EMAIL_EXISTS)",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Melebihi batas rate limit",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/resend-otp": {
+            "post": {
+                "description": "Mengirim ulang OTP 5 digit untuk reset kata sandi dengan cooldown 60 detik. Tersedia juga melalui alias POST /api/v1/auth/forgot-password/resend.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Resend 5-digit OTP code for password reset with cooldown enforcement",
+                "parameters": [
+                    {
+                        "description": "Account email",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/auth.ResendOTPRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.WebResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/auth.MessageResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Format email tidak valid",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Cooldown OTP aktif atau rate limit",
                         "schema": {
                             "$ref": "#/definitions/httpx.WebResponse"
                         }
@@ -471,6 +593,7 @@ const docTemplate = `{
         },
         "/api/v1/auth/resend-verification": {
             "post": {
+                "description": "Mengirim ulang kode OTP verifikasi email 5 digit dengan cooldown 60 detik di Redis.",
                 "consumes": [
                     "application/json"
                 ],
@@ -510,12 +633,25 @@ const docTemplate = `{
                                 }
                             ]
                         }
+                    },
+                    "400": {
+                        "description": "Email tidak valid",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Cooldown OTP aktif atau rate limit (COOLDOWN_ACTIVE / RATE_LIMITED)",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
                     }
                 }
             }
         },
         "/api/v1/auth/reset-password": {
             "post": {
+                "description": "Mengganti kata sandi pengguna dengan reset_token sekali pakai dari /auth/verify-otp (atau token tautan reset) dan mencabut cookie refresh token lama.",
                 "consumes": [
                     "application/json"
                 ],
@@ -557,7 +693,7 @@ const docTemplate = `{
                         }
                     },
                     "400": {
-                        "description": "Bad Request",
+                        "description": "Token reset tidak valid/kedaluwarsa atau kata sandi baru terlalu lemah",
                         "schema": {
                             "$ref": "#/definitions/httpx.WebResponse"
                         }
@@ -567,6 +703,7 @@ const docTemplate = `{
         },
         "/api/v1/auth/verify-email": {
             "post": {
+                "description": "Memverifikasi alamat email menggunakan OTP 5 digit dari pendaftaran dan langsung menerbitkan session login (access_token + HttpOnly refresh cookie).",
                 "consumes": [
                     "application/json"
                 ],
@@ -608,13 +745,13 @@ const docTemplate = `{
                         }
                     },
                     "400": {
-                        "description": "Bad Request",
+                        "description": "Kode OTP salah atau kedaluwarsa (INVALID_OTP)",
                         "schema": {
                             "$ref": "#/definitions/httpx.WebResponse"
                         }
                     },
                     "429": {
-                        "description": "Too Many Requests",
+                        "description": "OTP terkunci atau rate limit (OTP_LOCKED / RATE_LIMITED)",
                         "schema": {
                             "$ref": "#/definitions/httpx.WebResponse"
                         }
@@ -624,6 +761,7 @@ const docTemplate = `{
         },
         "/api/v1/auth/verify-otp": {
             "post": {
+                "description": "Memverifikasi kode OTP 5 digit reset kata sandi dan mengembalikan reset_token sekali pakai untuk dikirim ke POST /api/v1/auth/reset-password.",
                 "consumes": [
                     "application/json"
                 ],
@@ -657,7 +795,7 @@ const docTemplate = `{
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "type": "object"
+                                            "$ref": "#/definitions/auth.VerifyOTPResponse"
                                         }
                                     }
                                 }
@@ -665,7 +803,13 @@ const docTemplate = `{
                         }
                     },
                     "400": {
-                        "description": "Bad Request",
+                        "description": "Kode OTP salah atau kedaluwarsa (INVALID_OTP)",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "OTP terkunci karena terlalu banyak percobaan salah (OTP_LOCKED)",
                         "schema": {
                             "$ref": "#/definitions/httpx.WebResponse"
                         }
@@ -680,6 +824,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
+                "description": "Mengambil seluruh daftar profil anak milik pengguna yang sedang login beserta usia dan status kelayakan MPASI terkini.",
                 "produces": [
                     "application/json"
                 ],
@@ -708,6 +853,12 @@ const docTemplate = `{
                                 }
                             ]
                         }
+                    },
+                    "401": {
+                        "description": "Token tidak valid atau tidak disertakan",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
                     }
                 }
             },
@@ -717,6 +868,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
+                "description": "Membuat profil anak baru untuk pengguna yang sedang login. Backend otomatis menghitung age_days, age_months, age_group (under_6m, mpasi_6_24m, over_24m), dan mpasi_eligible (true jika usia 6-59 bulan).",
                 "consumes": [
                     "application/json"
                 ],
@@ -758,7 +910,19 @@ const docTemplate = `{
                         }
                     },
                     "400": {
-                        "description": "Bad Request",
+                        "description": "Payload atau tanggal lahir tidak valid (tidak boleh di masa depan)",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Token tidak valid atau tidak disertakan",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Melebihi batas rate limit (30 permintaan/jam per user)",
                         "schema": {
                             "$ref": "#/definitions/httpx.WebResponse"
                         }
@@ -773,6 +937,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
+                "description": "Mengambil detail satu profil anak berdasarkan childId milik pengguna yang sedang login.",
                 "produces": [
                     "application/json"
                 ],
@@ -808,8 +973,20 @@ const docTemplate = `{
                             ]
                         }
                     },
+                    "400": {
+                        "description": "ID anak bukan UUID valid",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Token tidak valid atau tidak disertakan",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
                     "404": {
-                        "description": "Not Found",
+                        "description": "Profil anak tidak ditemukan",
                         "schema": {
                             "$ref": "#/definitions/httpx.WebResponse"
                         }
@@ -822,6 +999,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
+                "description": "Menghapus profil anak beserta seluruh data pertumbuhan, catatan makan, dan pantry terkait.",
                 "produces": [
                     "application/json"
                 ],
@@ -844,6 +1022,24 @@ const docTemplate = `{
                         "schema": {
                             "$ref": "#/definitions/httpx.WebResponse"
                         }
+                    },
+                    "400": {
+                        "description": "ID anak bukan UUID valid",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Token tidak valid atau tidak disertakan",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Profil anak tidak ditemukan",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
                     }
                 }
             },
@@ -853,6 +1049,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
+                "description": "Memperbarui nama panggilan, tanggal lahir, jenis kelamin, atau status menyusui profil anak.",
                 "consumes": [
                     "application/json"
                 ],
@@ -899,6 +1096,24 @@ const docTemplate = `{
                                 }
                             ]
                         }
+                    },
+                    "400": {
+                        "description": "Payload atau tanggal lahir tidak valid",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Token tidak valid atau tidak disertakan",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Profil anak tidak ditemukan",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
                     }
                 }
             }
@@ -910,6 +1125,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
+                "description": "Mengembalikan seluruh riwayat pengukuran anak terurut dari yang paling baru (measured_at DESC, created_at DESC). Index ke-0 selalu merupakan pengukuran terbaru untuk kartu ringkasan Dashboard \u0026 Growth. Gunakan field risk_level, risk_source, model_score (nullable), risk_reasons, serta z_tbu/z_bbtb/z_bbu dan status WHO.",
                 "produces": [
                     "application/json"
                 ],
@@ -947,6 +1163,24 @@ const docTemplate = `{
                                 }
                             ]
                         }
+                    },
+                    "400": {
+                        "description": "ID anak tidak valid",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Token tidak valid atau tidak disertakan",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Profil anak tidak ditemukan",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
                     }
                 }
             },
@@ -956,6 +1190,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
+                "description": "Menyimpan pengukuran baru, menghitung Z-score WHO LMS (TB/U, BB/TB, BB/U) secara deterministik, lalu mengevaluasi peringatan dini. Jika baru 1 pengukuran maka risk_source=\"single_record\" dan model_score=null; mulai pengukuran ke-2, model ML memprediksi risiko stunting 60-180 hari ke depan (model_score) dan digabungkan dengan aturan 1T/2T Posyandu serta penurunan Z-score. Jika tanggal pengukuran disisipkan mundur (backdated), timeline risiko seluruh catatan anak dihitung ulang (FE disarankan me-refresh GET /growth).",
                 "consumes": [
                     "application/json"
                 ],
@@ -1002,6 +1237,30 @@ const docTemplate = `{
                                 }
                             ]
                         }
+                    },
+                    "400": {
+                        "description": "Payload tidak valid, tanggal salah, nilai antropometri tidak realistis, atau usia di luar 0-5 tahun WHO",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Token tidak valid atau tidak disertakan",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Profil anak tidak ditemukan",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Melebihi batas rate limit (60 permintaan/jam per user)",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
                     }
                 }
             }
@@ -1013,6 +1272,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
+                "description": "Mengambil daftar ingredient_key bahan makanan yang tersimpan di pantry anak.",
                 "produces": [
                     "application/json"
                 ],
@@ -1033,6 +1293,36 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.WebResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/menu.PantryResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "ID anak tidak valid",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Token tidak valid atau tidak disertakan",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Profil anak tidak ditemukan",
+                        "schema": {
                             "$ref": "#/definitions/httpx.WebResponse"
                         }
                     }
@@ -1044,6 +1334,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
+                "description": "Menyimpan atau mengganti seluruh daftar bahan pantry yang dimiliki di rumah untuk profil anak tertentu (validasi terhadap daftar GET /menu/ingredients).",
                 "consumes": [
                     "application/json"
                 ],
@@ -1076,6 +1367,36 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.WebResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/menu.PantryResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "ID anak atau pilihan bahan makanan tidak valid",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Token tidak valid atau tidak disertakan",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Profil anak tidak ditemukan",
+                        "schema": {
                             "$ref": "#/definitions/httpx.WebResponse"
                         }
                     }
@@ -1089,6 +1410,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
+                "description": "Mencatat resep MPASI yang sudah dimasak/diberikan ke dalam riwayat G-NutriLog anak dengan pengali porsi (default 1.0) dan otomatis memperbarui progres gizi harian.",
                 "consumes": [
                     "application/json"
                 ],
@@ -1142,6 +1464,30 @@ const docTemplate = `{
                                 }
                             ]
                         }
+                    },
+                    "400": {
+                        "description": "ID anak, tanggal, porsi, atau meal_time tidak valid",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Token tidak valid atau tidak disertakan",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Resep atau profil anak tidak ditemukan",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "422": {
+                        "description": "Resep belum sesuai usia anak atau usia di luar rentang MPASI (6-59 bulan)",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
                     }
                 }
             }
@@ -1153,6 +1499,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
+                "description": "Merekomendasikan maksimal 3 resep MPASI Kemenkes aman-usia berdasarkan kecocokan bahan pantry, defisit 10 zat gizi harian dari G-NutriLog, serta status risiko G-Growth terbaru. Jika growth_risk_level anak adalah YELLOW atau RED, field priority_boosted bernilai true dan bobot kalori serta protein hewani dinaikkan otomatis. Hanya tersedia untuk anak usia 6-59 bulan.",
                 "consumes": [
                     "application/json"
                 ],
@@ -1199,6 +1546,36 @@ const docTemplate = `{
                                 }
                             ]
                         }
+                    },
+                    "400": {
+                        "description": "ID anak, tanggal, atau bahan pantry tidak valid",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Token tidak valid atau tidak disertakan",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Profil anak tidak ditemukan",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "422": {
+                        "description": "Usia anak di luar rentang MPASI / AKG (6-59 bulan)",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Melebihi batas rate limit (60 permintaan/jam per user)",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
                     }
                 }
             }
@@ -1210,6 +1587,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
+                "description": "Menyimpan catatan makan terkonfirmasi dan menghitung ulang 10 zat gizi secara deterministik berdasarkan data TKPI (hanya untuk anak usia 6-59 bulan).",
                 "consumes": [
                     "application/json"
                 ],
@@ -1256,6 +1634,30 @@ const docTemplate = `{
                                 }
                             ]
                         }
+                    },
+                    "400": {
+                        "description": "ID anak, tanggal, atau item bahan makanan tidak valid",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Token tidak valid atau tidak disertakan",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Profil anak tidak ditemukan",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "422": {
+                        "description": "Usia anak di luar rentang MPASI (6-59 bulan)",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
                     }
                 }
             }
@@ -1267,6 +1669,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
+                "description": "Mengambil riwayat catatan makan terbaru milik anak (default maksimal 30 catatan).",
                 "produces": [
                     "application/json"
                 ],
@@ -1310,6 +1713,24 @@ const docTemplate = `{
                                 }
                             ]
                         }
+                    },
+                    "400": {
+                        "description": "ID anak tidak valid",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Token tidak valid atau tidak disertakan",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Profil anak tidak ditemukan",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
                     }
                 }
             }
@@ -1321,6 +1742,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
+                "description": "Menghitung ringkasan asupan 10 zat gizi anak pada tanggal tertentu dan membandingkannya dengan target AKG Kemenkes (mempertimbangkan usia anak dan status menyusui) serta menandai zat gizi defisit (\u003c80% target) di low_nutrients.",
                 "produces": [
                     "application/json"
                 ],
@@ -1361,6 +1783,30 @@ const docTemplate = `{
                                 }
                             ]
                         }
+                    },
+                    "400": {
+                        "description": "ID anak atau tanggal tidak valid",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Token tidak valid atau tidak disertakan",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Profil anak tidak ditemukan",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "422": {
+                        "description": "Usia anak di luar rentang referensi AKG",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
                     }
                 }
             }
@@ -1372,6 +1818,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
+                "description": "Mencari bahan pangan dari database TKPI Kemenkes secara manual untuk dipilih atau ditambahkan ke catatan makan.",
                 "produces": [
                     "application/json"
                 ],
@@ -1415,6 +1862,18 @@ const docTemplate = `{
                                 }
                             ]
                         }
+                    },
+                    "401": {
+                        "description": "Token tidak valid atau tidak disertakan",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Melebihi batas rate limit (120 permintaan/menit per user)",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
                     }
                 }
             }
@@ -1426,6 +1885,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
+                "description": "Menghapus satu catatan pertumbuhan dan menghitung ulang status peringatan dini pada catatan-catatan tersisa (misalnya jika tersisa 1 catatan, statusnya kembali ke single_record). FE perlu me-refresh GET /children/{childId}/growth setelah berhasil.",
                 "produces": [
                     "application/json"
                 ],
@@ -1448,6 +1908,24 @@ const docTemplate = `{
                         "schema": {
                             "$ref": "#/definitions/httpx.WebResponse"
                         }
+                    },
+                    "400": {
+                        "description": "ID catatan tidak valid",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Token tidak valid atau tidak disertakan",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Catatan pertumbuhan tidak ditemukan",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
                     }
                 }
             },
@@ -1457,6 +1935,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
+                "description": "Memperbarui catatan pengukuran, menghitung ulang Z-score WHO, dan mengevaluasi ulang seluruh timeline risiko anak setelah tanggal perubahan. FE perlu me-refresh daftar GET /children/{childId}/growth setelah berhasil.",
                 "consumes": [
                     "application/json"
                 ],
@@ -1503,6 +1982,24 @@ const docTemplate = `{
                                 }
                             ]
                         }
+                    },
+                    "400": {
+                        "description": "Payload atau tanggal/usia/antropometri tidak valid",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Token tidak valid atau tidak disertakan",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Catatan pertumbuhan tidak ditemukan",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
                     }
                 }
             }
@@ -1514,6 +2011,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
+                "description": "Mengembalikan katalog bahan pangan rumah tangga umum untuk checklist pantry G-Menu (terhubung ke kode TKPI dan sinonim bahan).",
                 "produces": [
                     "application/json"
                 ],
@@ -1542,6 +2040,12 @@ const docTemplate = `{
                                 }
                             ]
                         }
+                    },
+                    "401": {
+                        "description": "Token tidak valid atau tidak disertakan",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
                     }
                 }
             }
@@ -1553,6 +2057,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
+                "description": "Mengambil detail resep lengkap dengan takaran URT + gram dan nilai 10 zat gizi TKPI. Jika query child_id disertakan, sistem memvalidasi keamanan usia anak dan menyesuaikan tekstur serta langkah memasak (steps_source=\"groq\" atau fallback \"base_dataset\").",
                 "produces": [
                     "application/json"
                 ],
@@ -1593,6 +2098,30 @@ const docTemplate = `{
                                 }
                             ]
                         }
+                    },
+                    "400": {
+                        "description": "child_id tidak valid atau resep belum aman untuk usia anak (UNSAFE_FOR_AGE)",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Token tidak valid atau tidak disertakan",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Resep atau profil anak tidak ditemukan",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Melebihi batas rate limit (60 permintaan/jam per user)",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
                     }
                 }
             }
@@ -1604,6 +2133,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
+                "description": "Menerjemahkan catatan makan bebas orang tua (misal: \"bubur 4 sdm + 1 telur\") menjadi kandidat pangan TKPI dan gram URT menggunakan Groq LLM (fallback otomatis ke parser regex lokal jika offline). Endpoint ini hanya mem-parsing preview; untuk menyimpan ke database panggil POST /children/{childId}/nutrilog.",
                 "consumes": [
                     "application/json"
                 ],
@@ -1643,6 +2173,24 @@ const docTemplate = `{
                                 }
                             ]
                         }
+                    },
+                    "400": {
+                        "description": "Teks deskripsi makanan kosong atau terlalu panjang (2-500 karakter)",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Token tidak valid atau tidak disertakan",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Melebihi batas rate limit (30 permintaan/jam per user)",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
                     }
                 }
             }
@@ -1654,6 +2202,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
+                "description": "Menghapus satu entri catatan makanan dari riwayat anak.",
                 "produces": [
                     "application/json"
                 ],
@@ -1676,6 +2225,24 @@ const docTemplate = `{
                         "schema": {
                             "$ref": "#/definitions/httpx.WebResponse"
                         }
+                    },
+                    "400": {
+                        "description": "ID catatan tidak valid",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Token tidak valid atau tidak disertakan",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Catatan makanan tidak ditemukan",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
                     }
                 }
             },
@@ -1685,6 +2252,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
+                "description": "Memperbarui catatan makan yang sudah tersimpan dan menghitung ulang total zat gizi TKPI-nya.",
                 "consumes": [
                     "application/json"
                 ],
@@ -1731,6 +2299,24 @@ const docTemplate = `{
                                 }
                             ]
                         }
+                    },
+                    "400": {
+                        "description": "ID catatan atau item bahan makanan tidak valid",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Token tidak valid atau tidak disertakan",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Catatan makanan tidak ditemukan",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.WebResponse"
+                        }
                     }
                 }
             }
@@ -1741,10 +2327,14 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "access_token": {
-                    "type": "string"
+                    "description": "JWT access token (Authorization: Bearer \u003ctoken\u003e)",
+                    "type": "string",
+                    "example": "eyJhbGciOiJIUzI1NiIs..."
                 },
                 "expires_in": {
-                    "type": "integer"
+                    "description": "Masa berlaku access token dalam detik",
+                    "type": "integer",
+                    "example": 900
                 },
                 "user": {
                     "$ref": "#/definitions/auth.UserDTO"
@@ -1761,11 +2351,13 @@ const docTemplate = `{
                 "new_password": {
                     "type": "string",
                     "maxLength": 128,
-                    "minLength": 10
+                    "minLength": 10,
+                    "example": "PasswordBaru2026!"
                 },
                 "old_password": {
                     "type": "string",
-                    "maxLength": 128
+                    "maxLength": 128,
+                    "example": "PasswordKuat2026!"
                 }
             }
         },
@@ -1777,7 +2369,8 @@ const docTemplate = `{
             "properties": {
                 "email": {
                     "type": "string",
-                    "maxLength": 254
+                    "maxLength": 254,
+                    "example": "rina@example.com"
                 }
             }
         },
@@ -1790,11 +2383,22 @@ const docTemplate = `{
             "properties": {
                 "email": {
                     "type": "string",
-                    "maxLength": 254
+                    "maxLength": 254,
+                    "example": "rina@example.com"
                 },
                 "password": {
                     "type": "string",
-                    "maxLength": 128
+                    "maxLength": 128,
+                    "example": "PasswordKuat2026!"
+                }
+            }
+        },
+        "auth.LogoutResponse": {
+            "type": "object",
+            "properties": {
+                "logged_out": {
+                    "type": "boolean",
+                    "example": true
                 }
             }
         },
@@ -1837,18 +2441,36 @@ const docTemplate = `{
             ],
             "properties": {
                 "display_name": {
+                    "description": "Nama tampilan orang tua (2-80 karakter)",
                     "type": "string",
                     "maxLength": 80,
-                    "minLength": 2
+                    "minLength": 2,
+                    "example": "Ibu Rina"
                 },
                 "email": {
+                    "description": "Alamat email pengguna",
                     "type": "string",
-                    "maxLength": 254
+                    "maxLength": 254,
+                    "example": "rina@example.com"
                 },
                 "password": {
+                    "description": "Kata sandi minimal 10 karakter",
                     "type": "string",
                     "maxLength": 128,
-                    "minLength": 10
+                    "minLength": 10,
+                    "example": "PasswordKuat2026!"
+                }
+            }
+        },
+        "auth.RegisterResponse": {
+            "type": "object",
+            "properties": {
+                "message": {
+                    "type": "string",
+                    "example": "Akun berhasil dibuat. Silakan verifikasi email dengan kode OTP."
+                },
+                "user": {
+                    "$ref": "#/definitions/auth.UserDTO"
                 }
             }
         },
@@ -1860,7 +2482,8 @@ const docTemplate = `{
             "properties": {
                 "email": {
                     "type": "string",
-                    "maxLength": 254
+                    "maxLength": 254,
+                    "example": "rina@example.com"
                 }
             }
         },
@@ -1872,7 +2495,8 @@ const docTemplate = `{
             "properties": {
                 "email": {
                     "type": "string",
-                    "maxLength": 254
+                    "maxLength": 254,
+                    "example": "rina@example.com"
                 }
             }
         },
@@ -1883,16 +2507,20 @@ const docTemplate = `{
             ],
             "properties": {
                 "password": {
+                    "description": "Kata sandi baru minimal 10 karakter",
                     "type": "string",
                     "maxLength": 128,
-                    "minLength": 10
+                    "minLength": 10,
+                    "example": "PasswordBaru2026!"
                 },
                 "reset_token": {
+                    "description": "Token reset singkat dari /auth/verify-otp",
                     "type": "string",
                     "maxLength": 1024,
                     "minLength": 20
                 },
                 "token": {
+                    "description": "Token reset tautan (legacy)",
                     "type": "string",
                     "maxLength": 1024,
                     "minLength": 20
@@ -1903,25 +2531,32 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "avatar_url": {
-                    "type": "string"
+                    "type": "string",
+                    "example": "https://lh3.googleusercontent.com/..."
                 },
                 "created_at": {
-                    "type": "string"
+                    "type": "string",
+                    "example": "2026-11-29T10:00:00Z"
                 },
                 "display_name": {
-                    "type": "string"
+                    "type": "string",
+                    "example": "Ibu Rina"
                 },
                 "email": {
-                    "type": "string"
+                    "type": "string",
+                    "example": "rina@example.com"
                 },
                 "email_verified": {
-                    "type": "boolean"
+                    "type": "boolean",
+                    "example": true
                 },
                 "id": {
-                    "type": "string"
+                    "type": "string",
+                    "example": "550e8400-e29b-41d4-a716-446655440010"
                 },
                 "role": {
-                    "type": "string"
+                    "type": "string",
+                    "example": "parent"
                 }
             }
         },
@@ -1933,11 +2568,15 @@ const docTemplate = `{
             ],
             "properties": {
                 "email": {
+                    "description": "Alamat email yang didaftarkan",
                     "type": "string",
-                    "maxLength": 254
+                    "maxLength": 254,
+                    "example": "rina@example.com"
                 },
                 "otp": {
-                    "type": "string"
+                    "description": "Kode OTP verifikasi email 5 digit",
+                    "type": "string",
+                    "example": "12345"
                 }
             }
         },
@@ -1950,10 +2589,23 @@ const docTemplate = `{
             "properties": {
                 "email": {
                     "type": "string",
-                    "maxLength": 254
+                    "maxLength": 254,
+                    "example": "rina@example.com"
                 },
                 "otp": {
-                    "type": "string"
+                    "description": "Kode OTP reset password 5 digit",
+                    "type": "string",
+                    "example": "12345"
+                }
+            }
+        },
+        "auth.VerifyOTPResponse": {
+            "type": "object",
+            "properties": {
+                "reset_token": {
+                    "description": "Token sekali pakai untuk dikirim ke POST /api/v1/auth/reset-password",
+                    "type": "string",
+                    "example": "eyJhbGciOiJIUzI1NiIs..."
                 }
             }
         },
@@ -1961,41 +2613,65 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "age_days": {
-                    "type": "integer"
+                    "description": "Usia anak dalam hari",
+                    "type": "integer",
+                    "example": 365
                 },
                 "age_group": {
-                    "description": "\"under_6m\", \"mpasi_6_24m\", \"over_24m\"",
-                    "type": "string"
+                    "description": "Kelompok usia anak: under_6m (\u003c6 bln) | mpasi_6_24m (6-24 bln) | over_24m (\u003e24 bln)",
+                    "type": "string",
+                    "enum": [
+                        "under_6m",
+                        "mpasi_6_24m",
+                        "over_24m"
+                    ],
+                    "example": "mpasi_6_24m"
                 },
                 "age_months": {
-                    "type": "integer"
+                    "description": "Perkiraan usia anak dalam bulan",
+                    "type": "integer",
+                    "example": 12
                 },
                 "birth_date": {
-                    "type": "string"
+                    "type": "string",
+                    "example": "2025-11-29"
                 },
                 "created_at": {
-                    "type": "string"
+                    "type": "string",
+                    "example": "2026-11-29T10:00:00Z"
                 },
                 "gender": {
-                    "type": "string"
+                    "type": "string",
+                    "enum": [
+                        "male",
+                        "female"
+                    ],
+                    "example": "male"
                 },
                 "id": {
-                    "type": "string"
+                    "type": "string",
+                    "example": "550e8400-e29b-41d4-a716-446655440001"
                 },
                 "is_breastfeeding": {
-                    "type": "boolean"
+                    "type": "boolean",
+                    "example": true
                 },
                 "mpasi_eligible": {
-                    "type": "boolean"
+                    "description": "Bernilai true jika usia anak \u003e= 6 bulan dan \u003c= 59 bulan (memenuhi syarat G-NutriLog \u0026 G-Menu)",
+                    "type": "boolean",
+                    "example": true
                 },
                 "nickname": {
-                    "type": "string"
+                    "type": "string",
+                    "example": "Bima"
                 },
                 "updated_at": {
-                    "type": "string"
+                    "type": "string",
+                    "example": "2026-11-29T10:00:00Z"
                 },
                 "user_id": {
-                    "type": "string"
+                    "type": "string",
+                    "example": "550e8400-e29b-41d4-a716-446655440010"
                 }
             }
         },
@@ -2008,23 +2684,30 @@ const docTemplate = `{
             ],
             "properties": {
                 "birth_date": {
-                    "description": "YYYY-MM-DD",
-                    "type": "string"
+                    "description": "Tanggal lahir format YYYY-MM-DD (tidak boleh di masa depan)",
+                    "type": "string",
+                    "example": "2025-11-29"
                 },
                 "gender": {
+                    "description": "Jenis kelamin untuk kurva WHO: male | female",
                     "type": "string",
                     "enum": [
                         "male",
                         "female"
-                    ]
+                    ],
+                    "example": "male"
                 },
                 "is_breastfeeding": {
-                    "type": "boolean"
+                    "description": "Masih mendapat ASI (memengaruhi target nutrisi harian)",
+                    "type": "boolean",
+                    "example": true
                 },
                 "nickname": {
+                    "description": "Nama panggilan anak (1-60 karakter)",
                     "type": "string",
                     "maxLength": 60,
-                    "minLength": 1
+                    "minLength": 1,
+                    "example": "Bima"
                 }
             }
         },
@@ -2037,23 +2720,26 @@ const docTemplate = `{
             ],
             "properties": {
                 "birth_date": {
-                    "description": "YYYY-MM-DD",
-                    "type": "string"
+                    "type": "string",
+                    "example": "2025-11-29"
                 },
                 "gender": {
                     "type": "string",
                     "enum": [
                         "male",
                         "female"
-                    ]
+                    ],
+                    "example": "male"
                 },
                 "is_breastfeeding": {
-                    "type": "boolean"
+                    "type": "boolean",
+                    "example": true
                 },
                 "nickname": {
                     "type": "string",
                     "maxLength": 60,
-                    "minLength": 1
+                    "minLength": 1,
+                    "example": "Bima"
                 }
             }
         },
@@ -2219,18 +2905,23 @@ const docTemplate = `{
             ],
             "properties": {
                 "height_cm": {
+                    "description": "Tinggi/panjang badan anak dalam cm (25 - 140)",
                     "type": "number",
                     "maximum": 140,
-                    "minimum": 25
+                    "minimum": 25,
+                    "example": 74.5
                 },
                 "measured_at": {
-                    "description": "YYYY-MM-DD",
-                    "type": "string"
+                    "description": "Tanggal pengukuran format YYYY-MM-DD (tidak boleh melebihi hari ini atau sebelum tanggal lahir)",
+                    "type": "string",
+                    "example": "2026-11-29"
                 },
                 "weight_kg": {
+                    "description": "Berat badan anak dalam kg (0.5 - 40)",
                     "type": "number",
                     "maximum": 40,
-                    "minimum": 0.5
+                    "minimum": 0.5,
+                    "example": 8.6
                 }
             }
         },
@@ -2238,70 +2929,119 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "age_days": {
-                    "type": "integer"
+                    "description": "Usia anak saat diukur dalam hari (0-1856 hari / 0-5 tahun WHO)",
+                    "type": "integer",
+                    "example": 365
                 },
                 "age_months": {
-                    "type": "integer"
+                    "description": "Perkiraan usia anak dalam bulan (age_days / 30.4375)",
+                    "type": "integer",
+                    "example": 12
                 },
                 "child_id": {
-                    "type": "string"
+                    "description": "UUID profil anak",
+                    "type": "string",
+                    "example": "550e8400-e29b-41d4-a716-446655440001"
                 },
                 "created_at": {
-                    "type": "string"
+                    "description": "Waktu pencatatan dibuat",
+                    "type": "string",
+                    "example": "2026-11-29T10:15:30Z"
                 },
                 "disclaimer": {
-                    "type": "string"
+                    "description": "Disclaimer medis standar",
+                    "type": "string",
+                    "example": "Informasi ini merupakan alat bantu skrining gizi awal dan bukan pengganti diagnosis tenaga kesehatan."
                 },
                 "height_cm": {
-                    "type": "number"
+                    "description": "Tinggi/panjang badan dalam cm",
+                    "type": "number",
+                    "example": 74.5
                 },
                 "id": {
-                    "type": "string"
+                    "description": "UUID catatan pengukuran",
+                    "type": "string",
+                    "example": "550e8400-e29b-41d4-a716-446655440000"
                 },
                 "measured_at": {
-                    "type": "string"
+                    "description": "Tanggal pengukuran (YYYY-MM-DD)",
+                    "type": "string",
+                    "example": "2026-11-29"
                 },
                 "model_score": {
-                    "description": "calibrated 60-180d stunting probability (nil if single_record or already stunted/wasted)",
-                    "type": "number"
+                    "description": "Probabilitas risiko stunting 60-180 hari (0.0-1.0) dari model ML; bernilai null jika risk_source=single_record atau anak sudah mengalami stunting/wasting (z \u003c -2.0)",
+                    "type": "number",
+                    "example": 0.2981
                 },
                 "risk_level": {
-                    "description": "GREEN | YELLOW | RED",
-                    "type": "string"
+                    "description": "Level risiko peringatan dini: GREEN (Normal) | YELLOW (Waspada) | RED (Prioritas Tinggi / rujuk Puskesmas)",
+                    "type": "string",
+                    "enum": [
+                        "GREEN",
+                        "YELLOW",
+                        "RED"
+                    ],
+                    "example": "YELLOW"
                 },
                 "risk_reasons": {
+                    "description": "Daftar alasan risiko \u0026 rekomendasi tindak lanjut untuk ditampilkan ke pengguna",
                     "type": "array",
                     "items": {
                         "type": "string"
-                    }
+                    },
+                    "example": [
+                        "Pertumbuhan mendekati batas stunting; risiko stunting dalam 2-6 bulan ke depan meningkat (probabilitas 30%). Prioritaskan menu padat energi dan protein hewani."
+                    ]
                 },
                 "risk_source": {
-                    "description": "ds_model | rule_2t_fallback | single_record",
-                    "type": "string"
+                    "description": "Sumber analisis risiko: ds_model (\u003e=2 pengukuran \u0026 model ML aktif) | rule_2t_fallback (aturan 1T/2T \u0026 penurunan Z) | single_record (baru 1 pengukuran)",
+                    "type": "string",
+                    "enum": [
+                        "ds_model",
+                        "rule_2t_fallback",
+                        "single_record"
+                    ],
+                    "example": "ds_model"
                 },
                 "stunting_status": {
-                    "type": "string"
+                    "description": "Klasifikasi TB/U WHO/Permenkes 2/2020: Normal | Tinggi | Pendek (Stunted) | Sangat Pendek (Severely Stunted)",
+                    "type": "string",
+                    "example": "Normal"
                 },
                 "summary_sentence": {
-                    "type": "string"
+                    "description": "Ringkasan status pertumbuhan dalam satu kalimat",
+                    "type": "string",
+                    "example": "Tinggi badan Normal (z=-1.85) dan berat badan menurut tinggi Gizi Baik (Normal)."
                 },
                 "underweight_status": {
-                    "type": "string"
+                    "description": "Klasifikasi BB/U WHO/Permenkes 2/2020: Berat Badan Normal | Risiko Berat Badan Lebih | Berat Badan Kurang | Berat Badan Sangat Kurang",
+                    "type": "string",
+                    "example": "Berat Badan Normal"
                 },
                 "wasting_status": {
-                    "type": "string"
+                    "description": "Klasifikasi BB/TB WHO/Permenkes 2/2020: Gizi Baik (Normal) | Gizi Lebih / Overweight | Gizi Kurang (Wasted) | Gizi Buruk (Severely Wasted)",
+                    "type": "string",
+                    "example": "Gizi Baik (Normal)"
                 },
                 "weight_kg": {
-                    "type": "number"
+                    "description": "Berat badan dalam kg",
+                    "type": "number",
+                    "example": 8.6
                 },
                 "z_bbtb": {
-                    "type": "number"
+                    "description": "Z-score Berat Badan menurut Tinggi Badan (BB/TB, indikator wasting)",
+                    "type": "number",
+                    "example": -0.42
                 },
                 "z_bbu": {
-                    "type": "number"
+                    "description": "Z-score Berat Badan menurut Umur (BB/U, indikator underweight)",
+                    "type": "number",
+                    "example": -1.15
                 },
                 "z_tbu": {
-                    "type": "number"
+                    "description": "Z-score Tinggi/Panjang Badan menurut Umur (TB/U, indikator stunting)",
+                    "type": "number",
+                    "example": -1.85
                 }
             }
         },
@@ -2314,17 +3054,23 @@ const docTemplate = `{
             ],
             "properties": {
                 "height_cm": {
+                    "description": "Tinggi/panjang badan anak dalam cm (25 - 140)",
                     "type": "number",
                     "maximum": 140,
-                    "minimum": 25
+                    "minimum": 25,
+                    "example": 74.8
                 },
                 "measured_at": {
-                    "type": "string"
+                    "description": "Tanggal pengukuran format YYYY-MM-DD",
+                    "type": "string",
+                    "example": "2026-11-29"
                 },
                 "weight_kg": {
+                    "description": "Berat badan anak dalam kg (0.5 - 40)",
                     "type": "number",
                     "maximum": 40,
-                    "minimum": 0.5
+                    "minimum": 0.5,
+                    "example": 8.7
                 }
             }
         },
@@ -2404,10 +3150,12 @@ const docTemplate = `{
             ],
             "properties": {
                 "logged_date": {
-                    "description": "YYYY-MM-DD, defaults to today",
-                    "type": "string"
+                    "description": "Tanggal konsumsi format YYYY-MM-DD (default: hari ini)",
+                    "type": "string",
+                    "example": "2026-11-29"
                 },
                 "meal_time": {
+                    "description": "Waktu makan: pagi | siang | sore | malam | snack",
                     "type": "string",
                     "enum": [
                         "pagi",
@@ -2415,12 +3163,31 @@ const docTemplate = `{
                         "sore",
                         "malam",
                         "snack"
-                    ]
+                    ],
+                    "example": "siang"
                 },
                 "portion": {
-                    "description": "1.0 = full recipe",
+                    "description": "Pengali porsi (\u003e0 hingga 3; default 1.0 = 1 porsi penuh)",
                     "type": "number",
-                    "maximum": 3
+                    "maximum": 3,
+                    "example": 1
+                }
+            }
+        },
+        "menu.PantryResponse": {
+            "type": "object",
+            "properties": {
+                "ingredient_keys": {
+                    "description": "Daftar ingredient_key yang tersimpan di pantry anak",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "example": [
+                        "beras_putih",
+                        "telur_ayam",
+                        "wortel"
+                    ]
                 }
             }
         },
@@ -2440,41 +3207,63 @@ const docTemplate = `{
                     }
                 },
                 "max_age_months": {
-                    "type": "integer"
+                    "type": "integer",
+                    "example": 24
                 },
                 "meal_type": {
-                    "type": "string"
+                    "type": "string",
+                    "enum": [
+                        "utama",
+                        "snack"
+                    ],
+                    "example": "utama"
                 },
                 "min_age_months": {
-                    "type": "integer"
+                    "type": "integer",
+                    "example": 6
                 },
                 "recipe_id": {
-                    "type": "string"
+                    "type": "string",
+                    "example": "mpasi_001"
                 },
                 "steps": {
+                    "description": "Langkah memasak yang disesuaikan dengan usia anak",
                     "type": "array",
                     "items": {
                         "type": "string"
                     }
                 },
                 "steps_source": {
-                    "description": "\"groq\" | \"base_dataset\"",
-                    "type": "string"
+                    "description": "Sumber langkah memasak: groq (disesuaikan LLM) | base_dataset (bawaan resep)",
+                    "type": "string",
+                    "enum": [
+                        "groq",
+                        "base_dataset"
+                    ],
+                    "example": "groq"
                 },
                 "tags": {
                     "type": "array",
                     "items": {
                         "type": "string"
-                    }
+                    },
+                    "example": [
+                        "tinggi_protein_hewani"
+                    ]
                 },
                 "texture_code": {
-                    "type": "string"
+                    "description": "Kode tekstur sesuai usia anak",
+                    "type": "string",
+                    "example": "lumatan"
                 },
                 "texture_label": {
-                    "type": "string"
+                    "description": "Label deskriptif tekstur MPASI",
+                    "type": "string",
+                    "example": "Lumat / Cincang Halus"
                 },
                 "title": {
-                    "type": "string"
+                    "type": "string",
+                    "example": "Bubur Telur Puyuh Hati Ayam Wortel"
                 }
             }
         },
@@ -2482,23 +3271,31 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "date": {
-                    "description": "YYYY-MM-DD, defaults to today",
-                    "type": "string"
+                    "description": "Tanggal evaluasi defisit nutrisi format YYYY-MM-DD (default: hari ini)",
+                    "type": "string",
+                    "example": "2026-11-29"
                 },
                 "ingredient_keys": {
+                    "description": "Opsional override daftar bahan di rumah (jika kosong memakai pantry tersimpan)",
                     "type": "array",
                     "maxItems": 100,
                     "items": {
                         "type": "string"
-                    }
+                    },
+                    "example": [
+                        "beras_putih",
+                        "telur_ayam"
+                    ]
                 },
                 "meal_type": {
+                    "description": "Filter jenis hidangan: utama | snack | all",
                     "type": "string",
                     "enum": [
                         "utama",
                         "snack",
                         "all"
-                    ]
+                    ],
+                    "example": "all"
                 }
             }
         },
@@ -2506,34 +3303,58 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "age_months": {
-                    "type": "integer"
+                    "description": "Usia anak saat ini (bulan)",
+                    "type": "integer",
+                    "example": 12
                 },
                 "disclaimer": {
+                    "description": "Disclaimer medis dan keamanan MPASI",
                     "type": "string"
                 },
                 "growth_risk_level": {
-                    "type": "string"
+                    "description": "Level risiko G-Growth terbaru anak (GREEN | YELLOW | RED)",
+                    "type": "string",
+                    "enum": [
+                        "GREEN",
+                        "YELLOW",
+                        "RED"
+                    ],
+                    "example": "YELLOW"
                 },
                 "low_nutrients": {
+                    "description": "Zat gizi yang asupannya hari ini masih di bawah 80% AKG",
                     "type": "array",
                     "items": {
                         "type": "string"
-                    }
+                    },
+                    "example": [
+                        "energy_kcal",
+                        "animal_protein_g",
+                        "iron_mg"
+                    ]
                 },
                 "priority_boosted": {
-                    "type": "boolean"
+                    "description": "Bernilai true jika growth_risk_level adalah YELLOW atau RED sehingga bobot energi dan protein hewani dinaikkan",
+                    "type": "boolean",
+                    "example": true
                 },
                 "recommendations": {
+                    "description": "Maksimal 3 rekomendasi menu terbaik aman-usia",
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/menu.RecommendedRecipeDTO"
                     }
                 },
                 "suggested_add_ons": {
+                    "description": "Saran bahan tambahan jika pantry terbatas",
                     "type": "array",
                     "items": {
                         "type": "string"
-                    }
+                    },
+                    "example": [
+                        "Telur ayam",
+                        "Ati ayam"
+                    ]
                 }
             }
         },
@@ -2541,55 +3362,95 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "base_nutrients": {
-                    "$ref": "#/definitions/datasets.Nutrients"
+                    "description": "Nilai 10 zat gizi per 1 porsi resep dari TKPI",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/datasets.Nutrients"
+                        }
+                    ]
                 },
                 "gap_closed_percent": {
-                    "type": "number"
+                    "description": "Persentase penutupan defisit zat gizi hari ini jika 1 porsi resep dikonsumsi",
+                    "type": "number",
+                    "example": 42.5
                 },
                 "ingredients": {
+                    "description": "Daftar bahan beserta takaran URT dan gram",
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/datasets.RecipeIngredient"
                     }
                 },
                 "matched_ingredients": {
+                    "description": "Bahan resep yang tersedia di pantry",
                     "type": "array",
                     "items": {
                         "type": "string"
-                    }
+                    },
+                    "example": [
+                        "beras_putih",
+                        "wortel"
+                    ]
                 },
                 "max_age_months": {
-                    "type": "integer"
+                    "description": "Batas maksimum usia resep (bulan)",
+                    "type": "integer",
+                    "example": 24
                 },
                 "meal_type": {
-                    "type": "string"
+                    "description": "Jenis makanan: utama | snack",
+                    "type": "string",
+                    "enum": [
+                        "utama",
+                        "snack"
+                    ],
+                    "example": "utama"
                 },
                 "min_age_months": {
-                    "type": "integer"
+                    "description": "Batas minimum usia resep (bulan)",
+                    "type": "integer",
+                    "example": 6
                 },
                 "missing_ingredients": {
+                    "description": "Bahan resep yang belum tersedia di pantry",
                     "type": "array",
                     "items": {
                         "type": "string"
-                    }
+                    },
+                    "example": [
+                        "hati_ayam"
+                    ]
                 },
                 "recipe_id": {
-                    "type": "string"
+                    "description": "ID resep MPASI Kemenkes",
+                    "type": "string",
+                    "example": "mpasi_001"
                 },
                 "score": {
-                    "type": "number"
+                    "description": "Skor peringkat rekomendasi gabungan pantry + penutupan defisit gizi",
+                    "type": "number",
+                    "example": 0.86
                 },
                 "tags": {
+                    "description": "Tag nutrisi/kategori resep",
                     "type": "array",
                     "items": {
                         "type": "string"
-                    }
+                    },
+                    "example": [
+                        "tinggi_protein_hewani",
+                        "kaya_zat_besi"
+                    ]
                 },
                 "texture": {
-                    "type": "string"
+                    "description": "Tekstur yang disesuaikan dengan kelompok usia anak",
+                    "type": "string",
+                    "example": "Lumat / Halus"
                 },
                 "title": {
-                    "type": "string"
+                    "description": "Nama resep",
+                    "type": "string",
+                    "example": "Bubur Telur Puyuh Hati Ayam Wortel"
                 }
             }
         },
@@ -2597,11 +3458,17 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "ingredient_keys": {
+                    "description": "Daftar ingredient_key dari GET /api/v1/menu/ingredients",
                     "type": "array",
                     "maxItems": 100,
                     "items": {
                         "type": "string"
-                    }
+                    },
+                    "example": [
+                        "beras_putih",
+                        "telur_ayam",
+                        "wortel"
+                    ]
                 }
             }
         },
@@ -2614,6 +3481,7 @@ const docTemplate = `{
             ],
             "properties": {
                 "items": {
+                    "description": "Minimal 1 item makanan terkonfirmasi",
                     "type": "array",
                     "minItems": 1,
                     "items": {
@@ -2621,8 +3489,115 @@ const docTemplate = `{
                     }
                 },
                 "logged_date": {
-                    "description": "YYYY-MM-DD",
+                    "description": "Tanggal makan format YYYY-MM-DD",
+                    "type": "string",
+                    "example": "2026-11-29"
+                },
+                "meal_time": {
+                    "description": "Waktu makan: pagi | siang | sore | malam | snack",
+                    "type": "string",
+                    "enum": [
+                        "pagi",
+                        "siang",
+                        "sore",
+                        "malam",
+                        "snack"
+                    ],
+                    "example": "pagi"
+                },
+                "raw_text": {
+                    "description": "Teks catatan asli (opsional)",
+                    "type": "string",
+                    "example": "bubur beras 4 sdm"
+                }
+            }
+        },
+        "nutrilog.DailySummaryDTO": {
+            "type": "object",
+            "properties": {
+                "age_months": {
+                    "description": "Usia anak dalam bulan",
+                    "type": "integer",
+                    "example": 12
+                },
+                "child_id": {
+                    "type": "string",
+                    "example": "550e8400-e29b-41d4-a716-446655440001"
+                },
+                "date": {
+                    "description": "Tanggal ringkasan (YYYY-MM-DD)",
+                    "type": "string",
+                    "example": "2026-11-29"
+                },
+                "disclaimer": {
                     "type": "string"
+                },
+                "is_breastfeeding": {
+                    "description": "Status ASI anak (memengaruhi baseline AKG MPASI)",
+                    "type": "boolean",
+                    "example": true
+                },
+                "logs": {
+                    "description": "Daftar catatan makan pada tanggal tersebut",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/nutrilog.FoodLogDTO"
+                    }
+                },
+                "logs_count": {
+                    "description": "Jumlah catatan makan pada tanggal tersebut",
+                    "type": "integer",
+                    "example": 2
+                },
+                "low_nutrients": {
+                    "description": "Daftar key zat gizi yang masih \u003c 80% target AKG",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "example": [
+                        "energy_kcal",
+                        "iron_mg"
+                    ]
+                },
+                "progress": {
+                    "description": "Progres 10 zat gizi terhadap target AKG",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/nutrilog.NutrientProgress"
+                    }
+                },
+                "target_label": {
+                    "description": "Deskripsi target AKG yang dipakai",
+                    "type": "string",
+                    "example": "AKG MPASI 12-23 bulan (dengan ASI)"
+                }
+            }
+        },
+        "nutrilog.FoodLogDTO": {
+            "type": "object",
+            "properties": {
+                "child_id": {
+                    "type": "string",
+                    "example": "550e8400-e29b-41d4-a716-446655440001"
+                },
+                "created_at": {
+                    "type": "string",
+                    "example": "2026-11-29T08:00:00Z"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "550e8400-e29b-41d4-a716-446655440020"
+                },
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/nutrilog.FoodLogItem"
+                    }
+                },
+                "logged_date": {
+                    "type": "string",
+                    "example": "2026-11-29"
                 },
                 "meal_time": {
                     "type": "string",
@@ -2632,83 +3607,12 @@ const docTemplate = `{
                         "sore",
                         "malam",
                         "snack"
-                    ]
+                    ],
+                    "example": "pagi"
                 },
                 "raw_text": {
-                    "type": "string"
-                }
-            }
-        },
-        "nutrilog.DailySummaryDTO": {
-            "type": "object",
-            "properties": {
-                "age_months": {
-                    "type": "integer"
-                },
-                "child_id": {
-                    "type": "string"
-                },
-                "date": {
-                    "type": "string"
-                },
-                "disclaimer": {
-                    "type": "string"
-                },
-                "is_breastfeeding": {
-                    "type": "boolean"
-                },
-                "logs": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/nutrilog.FoodLogDTO"
-                    }
-                },
-                "logs_count": {
-                    "type": "integer"
-                },
-                "low_nutrients": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
-                },
-                "progress": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/nutrilog.NutrientProgress"
-                    }
-                },
-                "target_label": {
-                    "type": "string"
-                }
-            }
-        },
-        "nutrilog.FoodLogDTO": {
-            "type": "object",
-            "properties": {
-                "child_id": {
-                    "type": "string"
-                },
-                "created_at": {
-                    "type": "string"
-                },
-                "id": {
-                    "type": "string"
-                },
-                "items": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/nutrilog.FoodLogItem"
-                    }
-                },
-                "logged_date": {
-                    "type": "string"
-                },
-                "meal_time": {
-                    "type": "string"
-                },
-                "raw_text": {
-                    "type": "string"
+                    "type": "string",
+                    "example": "bubur beras 4 sdm"
                 },
                 "total_nutrients": {
                     "$ref": "#/definitions/datasets.Nutrients"
@@ -2725,25 +3629,42 @@ const docTemplate = `{
             ],
             "properties": {
                 "amount": {
-                    "type": "number"
+                    "description": "Jumlah takaran URT (\u003e 0)",
+                    "type": "number",
+                    "example": 4
                 },
                 "grams": {
-                    "type": "number"
+                    "description": "Hasil konversi ke gram bersih (BDD)",
+                    "type": "number",
+                    "example": 60
                 },
                 "input_name": {
-                    "type": "string"
+                    "description": "Nama bahan yang dikenali dari teks input",
+                    "type": "string",
+                    "example": "bubur beras"
                 },
                 "nutrients": {
-                    "$ref": "#/definitions/datasets.Nutrients"
+                    "description": "Kandungan 10 zat gizi terhitung deterministik dari TKPI",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/datasets.Nutrients"
+                        }
+                    ]
                 },
                 "tkpi_food_id": {
-                    "type": "string"
+                    "description": "Kode pangan resmi TKPI Kemenkes",
+                    "type": "string",
+                    "example": "AR001"
                 },
                 "tkpi_food_name": {
-                    "type": "string"
+                    "description": "Nama resmi pangan di TKPI",
+                    "type": "string",
+                    "example": "Beras giling, masak, nasi"
                 },
                 "unit": {
-                    "type": "string"
+                    "description": "Satuan takaran URT (sdm, sdt, butir, potong, g, ml, dll.)",
+                    "type": "string",
+                    "example": "sdm"
                 }
             }
         },
@@ -2751,28 +3672,44 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "consumed": {
-                    "type": "number"
+                    "description": "Total asupan hari ini",
+                    "type": "number",
+                    "example": 3.2
                 },
                 "deficit": {
-                    "type": "number"
+                    "description": "Kekurangan menuju target AKG",
+                    "type": "number",
+                    "example": 3.8
                 },
                 "is_low": {
-                    "type": "boolean"
+                    "description": "Bernilai true jika asupan \u003c 80% target AKG",
+                    "type": "boolean",
+                    "example": true
                 },
                 "key": {
-                    "type": "string"
+                    "description": "Kunci zat gizi (energy_kcal, protein_g, animal_protein_g, fat_g, carbs_g, iron_mg, zinc_mg, calcium_mg, vitamin_a_mcg, vitamin_c_mg)",
+                    "type": "string",
+                    "example": "iron_mg"
                 },
                 "label": {
-                    "type": "string"
+                    "description": "Nama zat gizi dalam bahasa Indonesia",
+                    "type": "string",
+                    "example": "Zat Besi"
                 },
                 "percentage": {
-                    "type": "number"
+                    "description": "Persentase pemenuhan target (0-100+)",
+                    "type": "number",
+                    "example": 45.71
                 },
                 "target": {
-                    "type": "number"
+                    "description": "Target harian AKG (disesuaikan usia \u0026 status ASI)",
+                    "type": "number",
+                    "example": 7
                 },
                 "unit": {
-                    "type": "string"
+                    "description": "Satuan zat gizi (kkal, g, mg, mcg)",
+                    "type": "string",
+                    "example": "mg"
                 }
             }
         },
@@ -2783,9 +3720,11 @@ const docTemplate = `{
             ],
             "properties": {
                 "text": {
+                    "description": "Catatan makanan bebas bahasa Indonesia (2-500 karakter)",
                     "type": "string",
                     "maxLength": 500,
-                    "minLength": 2
+                    "minLength": 2,
+                    "example": "makan pagi bubur beras 4 sdm sama 1 butir telur ayam rebus"
                 }
             }
         },
@@ -2793,23 +3732,37 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "disclaimer": {
+                    "description": "Disclaimer sumber TKPI \u0026 URT",
                     "type": "string"
                 },
                 "items": {
+                    "description": "Daftar kandidat item TKPI untuk dikonfirmasi pengguna",
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/nutrilog.FoodLogItem"
                     }
                 },
                 "parser_used": {
-                    "description": "\"groq\" | \"fallback_rule\"",
-                    "type": "string"
+                    "description": "Parser yang dipakai: groq (LLM) | fallback_rule (regex lokal)",
+                    "type": "string",
+                    "enum": [
+                        "groq",
+                        "fallback_rule"
+                    ],
+                    "example": "groq"
                 },
                 "raw_text": {
-                    "type": "string"
+                    "description": "Teks input asli",
+                    "type": "string",
+                    "example": "makan pagi bubur beras 4 sdm sama 1 butir telur ayam rebus"
                 },
                 "total": {
-                    "$ref": "#/definitions/datasets.Nutrients"
+                    "description": "Total akumulasi 10 zat gizi seluruh item",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/datasets.Nutrients"
+                        }
+                    ]
                 }
             }
         },
@@ -2835,21 +3788,46 @@ const docTemplate = `{
                         "sore",
                         "malam",
                         "snack"
-                    ]
+                    ],
+                    "example": "siang"
                 },
                 "raw_text": {
-                    "type": "string"
+                    "type": "string",
+                    "example": "nasi tim dan telur"
                 }
             }
         }
     },
     "securityDefinitions": {
         "BearerAuth": {
+            "description": "Masukkan JWT access token dengan format: Bearer \u003ctoken\u003e",
             "type": "apiKey",
             "name": "Authorization",
             "in": "header"
         }
-    }
+    },
+    "tags": [
+        {
+            "description": "Registrasi, verifikasi email OTP, login JWT + HttpOnly refresh cookie, Google OAuth (PKCE), dan manajemen kata sandi.",
+            "name": "Auth"
+        },
+        {
+            "description": "Manajemen profil anak (tanggal lahir, jenis kelamin, status ASI) sebagai acuan rentang usia MPASI, AKG, dan kurva WHO.",
+            "name": "Children"
+        },
+        {
+            "description": "Evaluasi antropometri WHO LMS (TB/U, BB/TB, BB/U) dan peringatan dini risiko gagal tumbuh (model ML LogisticRegression + aturan 1T/2T Posyandu).",
+            "name": "G-Growth"
+        },
+        {
+            "description": "Parsing catatan makan bahasa alami ke pangan TKPI + gram URT, serta ringkasan kecukupan 10 zat gizi harian terhadap AKG Kemenkes.",
+            "name": "G-NutriLog"
+        },
+        {
+            "description": "Pengelolaan bahan pantry rumah tangga dan rekomendasi 3 menu MPASI aman-usia penutup defisit gizi (termasuk priority boost energi \u0026 protein hewani saat risiko G-Growth YELLOW/RED).",
+            "name": "G-Menu"
+        }
+    ]
 }`
 
 // SwaggerInfo holds exported Swagger Info so clients can modify it
@@ -2859,7 +3837,7 @@ var SwaggerInfo = &swag.Spec{
 	BasePath:         "/",
 	Schemes:          []string{},
 	Title:            "Geazy Backend API",
-	Description:      "Asisten gizi harian & pencegahan stunting untuk anak usia 6–24 bulan (G-Growth, G-NutriLog, G-Menu).",
+	Description:      "REST API Geazy untuk pemantauan pertumbuhan anak, pencatatan gizi harian, dan rekomendasi MPASI anak usia 6–24 bulan (0–59 bulan untuk kurva WHO).\nSemua angka gizi (TKPI/AKG/URT) dan Z-Score WHO LMS (TB/U, BB/TB, BB/U) dihitung deterministik; model machine learning hanya digunakan pada G-Growth untuk peringatan dini gagal tumbuh (60–180 hari) setelah minimal 2 pengukuran, dan LLM (Groq) hanya untuk parsing catatan makan serta instruksi resep.",
 	InfoInstanceName: "swagger",
 	SwaggerTemplate:  docTemplate,
 	LeftDelim:        "{{",

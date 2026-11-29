@@ -53,13 +53,15 @@ func NewHandler(svc *Service, opts HandlerOptions) *Handler {
 
 // Register godoc
 // @Summary      Register a parent account
+// @Description  Mendaftarkan akun orang tua baru dengan kata sandi Argon2id (minimal 10 karakter) dan mengirimkan kode OTP 5 digit ke email untuk verifikasi sebelum login pertama.
 // @Tags         Auth
 // @Accept       json
 // @Produce      json
 // @Param        request  body      RegisterRequest  true  "Registration payload"
-// @Success      201      {object}  httpx.WebResponse{data=AuthResponse}
-// @Failure      400      {object}  httpx.WebResponse
-// @Failure      409      {object}  httpx.WebResponse
+// @Success      201      {object}  httpx.WebResponse{data=RegisterResponse}
+// @Failure      400      {object}  httpx.WebResponse  "Payload tidak valid atau kata sandi lemah"
+// @Failure      409      {object}  httpx.WebResponse  "Email sudah terdaftar (EMAIL_EXISTS)"
+// @Failure      429      {object}  httpx.WebResponse  "Melebihi batas rate limit"
 // @Router       /api/v1/auth/register [post]
 func (h *Handler) Register(c *gin.Context) {
 	var req RegisterRequest
@@ -91,12 +93,16 @@ func (h *Handler) Register(c *gin.Context) {
 
 // Login godoc
 // @Summary      Authenticate user and issue access + refresh tokens
+// @Description  Autentikasi email dan kata sandi. Mengembalikan access_token JWT di body dan menyetel refresh_token pada cookie HttpOnly (geazy_refresh). Login ditolak dengan 403 (EMAIL_NOT_VERIFIED) jika email belum diverifikasi OTP.
 // @Tags         Auth
 // @Accept       json
 // @Produce      json
 // @Param        request  body      LoginRequest  true  "Login payload"
 // @Success      200      {object}  httpx.WebResponse{data=AuthResponse}
-// @Failure      401      {object}  httpx.WebResponse
+// @Failure      400      {object}  httpx.WebResponse  "Payload tidak valid"
+// @Failure      401      {object}  httpx.WebResponse  "Email atau kata sandi salah (INVALID_CREDENTIALS)"
+// @Failure      403      {object}  httpx.WebResponse  "Email belum diverifikasi OTP (EMAIL_NOT_VERIFIED)"
+// @Failure      429      {object}  httpx.WebResponse  "Melebihi batas percobaan login"
 // @Router       /api/v1/auth/login [post]
 func (h *Handler) Login(c *gin.Context) {
 	var req LoginRequest
@@ -124,13 +130,14 @@ func (h *Handler) Login(c *gin.Context) {
 
 // VerifyEmail godoc
 // @Summary      Verify user email using 5-digit OTP
+// @Description  Memverifikasi alamat email menggunakan OTP 5 digit dari pendaftaran dan langsung menerbitkan session login (access_token + HttpOnly refresh cookie).
 // @Tags         Auth
 // @Accept       json
 // @Produce      json
 // @Param        request  body      VerifyEmailRequest  true  "Verification payload"
 // @Success      200      {object}  httpx.WebResponse{data=AuthResponse}
-// @Failure      400      {object}  httpx.WebResponse
-// @Failure      429      {object}  httpx.WebResponse
+// @Failure      400      {object}  httpx.WebResponse  "Kode OTP salah atau kedaluwarsa (INVALID_OTP)"
+// @Failure      429      {object}  httpx.WebResponse  "OTP terkunci atau rate limit (OTP_LOCKED / RATE_LIMITED)"
 // @Router       /api/v1/auth/verify-email [post]
 func (h *Handler) VerifyEmail(c *gin.Context) {
 	var req VerifyEmailRequest
@@ -158,11 +165,14 @@ func (h *Handler) VerifyEmail(c *gin.Context) {
 
 // ResendVerification godoc
 // @Summary      Resend account verification OTP
+// @Description  Mengirim ulang kode OTP verifikasi email 5 digit dengan cooldown 60 detik di Redis.
 // @Tags         Auth
 // @Accept       json
 // @Produce      json
 // @Param        request  body      ResendVerificationRequest  true  "Email payload"
 // @Success      200      {object}  httpx.WebResponse{data=MessageResponse}
+// @Failure      400      {object}  httpx.WebResponse  "Email tidak valid"
+// @Failure      429      {object}  httpx.WebResponse  "Cooldown OTP aktif atau rate limit (COOLDOWN_ACTIVE / RATE_LIMITED)"
 // @Router       /api/v1/auth/resend-verification [post]
 func (h *Handler) ResendVerification(c *gin.Context) {
 	var req ResendVerificationRequest
@@ -190,12 +200,13 @@ func (h *Handler) ResendVerification(c *gin.Context) {
 
 // Refresh godoc
 // @Summary      Rotate refresh token and issue new access token
+// @Description  Melakukan rotasi refresh token (diambil otomatis dari HttpOnly cookie geazy_refresh atau body refresh_token untuk klien non-browser) dan menerbitkan access_token baru.
 // @Tags         Auth
 // @Accept       json
 // @Produce      json
 // @Param        request  body      RefreshRequest  false  "Optional refresh token for non-browser clients"
 // @Success      200      {object}  httpx.WebResponse{data=AuthResponse}
-// @Failure      401      {object}  httpx.WebResponse
+// @Failure      401      {object}  httpx.WebResponse  "Refresh token tidak valid atau sesi berakhir (INVALID_REFRESH_TOKEN)"
 // @Router       /api/v1/auth/refresh [post]
 func (h *Handler) Refresh(c *gin.Context) {
 	token := h.refreshTokenFromRequest(c)
@@ -211,11 +222,12 @@ func (h *Handler) Refresh(c *gin.Context) {
 
 // Logout godoc
 // @Summary      Revoke the current refresh token and clear its cookie
+// @Description  Mencabut refresh token aktif, memasukkan access token ke blacklist Redis jika header Authorization disertakan, dan menghapus cookie geazy_refresh.
 // @Tags         Auth
 // @Accept       json
 // @Produce      json
 // @Param        request  body      RefreshRequest  false  "Optional refresh token for non-browser clients"
-// @Success      200      {object}  httpx.WebResponse
+// @Success      200      {object}  httpx.WebResponse{data=LogoutResponse}
 // @Router       /api/v1/auth/logout [post]
 func (h *Handler) Logout(c *gin.Context) {
 	token := h.refreshTokenFromRequest(c)
@@ -228,13 +240,14 @@ func (h *Handler) Logout(c *gin.Context) {
 
 // ForgotPassword godoc
 // @Summary      Request a 5-digit password reset OTP by email
+// @Description  Mengirim kode OTP 5 digit untuk reset kata sandi ke email terdaftar dengan cooldown 60 detik. Di non-production tanpa SMTP, field dev_otp disertakan pada response.
 // @Tags         Auth
 // @Accept       json
 // @Produce      json
 // @Param        request  body      ForgotPasswordRequest  true  "Account email"
 // @Success      200      {object}  httpx.WebResponse{data=MessageResponse}
-// @Failure      400      {object}  httpx.WebResponse
-// @Failure      429      {object}  httpx.WebResponse
+// @Failure      400      {object}  httpx.WebResponse  "Format email tidak valid"
+// @Failure      429      {object}  httpx.WebResponse  "Cooldown OTP aktif atau rate limit"
 // @Router       /api/v1/auth/forgot-password [post]
 func (h *Handler) ForgotPassword(c *gin.Context) {
 	var req ForgotPasswordRequest
@@ -262,14 +275,16 @@ func (h *Handler) ForgotPassword(c *gin.Context) {
 
 // ResendOTP godoc
 // @Summary      Resend 5-digit OTP code for password reset with cooldown enforcement
+// @Description  Mengirim ulang OTP 5 digit untuk reset kata sandi dengan cooldown 60 detik. Tersedia juga melalui alias POST /api/v1/auth/forgot-password/resend.
 // @Tags         Auth
 // @Accept       json
 // @Produce      json
 // @Param        request  body      ResendOTPRequest  true  "Account email"
 // @Success      200      {object}  httpx.WebResponse{data=MessageResponse}
-// @Failure      400      {object}  httpx.WebResponse
-// @Failure      429      {object}  httpx.WebResponse
+// @Failure      400      {object}  httpx.WebResponse  "Format email tidak valid"
+// @Failure      429      {object}  httpx.WebResponse  "Cooldown OTP aktif atau rate limit"
 // @Router       /api/v1/auth/resend-otp [post]
+// @Router       /api/v1/auth/forgot-password/resend [post]
 func (h *Handler) ResendOTP(c *gin.Context) {
 	var req ResendOTPRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -296,12 +311,14 @@ func (h *Handler) ResendOTP(c *gin.Context) {
 
 // VerifyOTP godoc
 // @Summary      Verify 5-digit OTP code for password reset
+// @Description  Memverifikasi kode OTP 5 digit reset kata sandi dan mengembalikan reset_token sekali pakai untuk dikirim ke POST /api/v1/auth/reset-password.
 // @Tags         Auth
 // @Accept       json
 // @Produce      json
 // @Param        request  body      VerifyOTPRequest  true  "Email and 5-digit OTP code"
-// @Success      200      {object}  httpx.WebResponse{data=object}
-// @Failure      400      {object}  httpx.WebResponse
+// @Success      200      {object}  httpx.WebResponse{data=VerifyOTPResponse}
+// @Failure      400      {object}  httpx.WebResponse  "Kode OTP salah atau kedaluwarsa (INVALID_OTP)"
+// @Failure      429      {object}  httpx.WebResponse  "OTP terkunci karena terlalu banyak percobaan salah (OTP_LOCKED)"
 // @Router       /api/v1/auth/verify-otp [post]
 func (h *Handler) VerifyOTP(c *gin.Context) {
 	var req VerifyOTPRequest
@@ -326,12 +343,13 @@ func (h *Handler) VerifyOTP(c *gin.Context) {
 
 // ResetPassword godoc
 // @Summary      Set a new password using a single-use reset token
+// @Description  Mengganti kata sandi pengguna dengan reset_token sekali pakai dari /auth/verify-otp (atau token tautan reset) dan mencabut cookie refresh token lama.
 // @Tags         Auth
 // @Accept       json
 // @Produce      json
 // @Param        request  body      ResetPasswordRequest  true  "Reset token and new password"
 // @Success      200      {object}  httpx.WebResponse{data=MessageResponse}
-// @Failure      400      {object}  httpx.WebResponse
+// @Failure      400      {object}  httpx.WebResponse  "Token reset tidak valid/kedaluwarsa atau kata sandi baru terlalu lemah"
 // @Router       /api/v1/auth/reset-password [post]
 func (h *Handler) ResetPassword(c *gin.Context) {
 	var req ResetPasswordRequest
@@ -357,14 +375,16 @@ func (h *Handler) ResetPassword(c *gin.Context) {
 
 // ChangePassword godoc
 // @Summary      Change password for logged-in user with old password
+// @Description  Mengubah kata sandi akun yang sedang login dengan memverifikasi old_password dan menyetel new_password (minimal 10 karakter, berbeda dari kata sandi lama).
 // @Tags         Auth
 // @Security     BearerAuth
 // @Accept       json
 // @Produce      json
 // @Param        request  body      ChangePasswordRequest  true  "Current and new password"
 // @Success      200      {object}  httpx.WebResponse{data=MessageResponse}
-// @Failure      400      {object}  httpx.WebResponse
-// @Failure      401      {object}  httpx.WebResponse
+// @Failure      400      {object}  httpx.WebResponse  "Kata sandi lama salah, kata sandi sama, atau kata sandi baru terlalu lemah"
+// @Failure      401      {object}  httpx.WebResponse  "Token tidak valid atau tidak disertakan"
+// @Failure      429      {object}  httpx.WebResponse  "Melebihi batas rate limit (10 permintaan/jam per user)"
 // @Router       /api/v1/auth/change-password [post]
 func (h *Handler) ChangePassword(c *gin.Context) {
 	userID, ok := middleware.GetUserID(c)
@@ -395,11 +415,13 @@ func (h *Handler) ChangePassword(c *gin.Context) {
 
 // Me godoc
 // @Summary      Get current authenticated user profile
+// @Description  Mengembalikan profil pengguna yang sedang terautentikasi berdasarkan JWT access token.
 // @Tags         Auth
 // @Security     BearerAuth
 // @Produce      json
 // @Success      200  {object}  httpx.WebResponse{data=UserDTO}
-// @Failure      401  {object}  httpx.WebResponse
+// @Failure      401  {object}  httpx.WebResponse  "Token tidak valid atau sudah di-logout"
+// @Failure      404  {object}  httpx.WebResponse  "Pengguna tidak ditemukan"
 // @Router       /api/v1/auth/me [get]
 func (h *Handler) Me(c *gin.Context) {
 	userID, ok := middleware.GetUserID(c)
@@ -417,8 +439,9 @@ func (h *Handler) Me(c *gin.Context) {
 
 // GoogleStart godoc
 // @Summary      Start Google OAuth (PKCE + state)
+// @Description  Memulai alur login Google OAuth 2.0 dengan PKCE dan state cookie, lalu me-redirect browser ke halaman persetujuan Google.
 // @Tags         Auth
-// @Success      302
+// @Success      302  {string}  string  "Redirect ke Google OAuth consent screen atau ke frontend dengan ?error=..."
 // @Router       /api/v1/auth/google/start [get]
 func (h *Handler) GoogleStart(c *gin.Context) {
 	if !h.svc.GoogleEnabled() {
@@ -450,11 +473,12 @@ func (h *Handler) GoogleStart(c *gin.Context) {
 
 // GoogleCallback godoc
 // @Summary      Google OAuth callback
+// @Description  Callback OAuth dari Google: memvalidasi state dan code verifier PKCE, menyetel cookie HttpOnly geazy_refresh, lalu me-redirect ke FRONTEND_URL/auth/callback?status=success (atau ?error=...). FE selanjutnya memanggil POST /api/v1/auth/refresh untuk memperoleh access_token.
 // @Tags         Auth
 // @Param        code   query  string  false  "Authorization code"
 // @Param        state  query  string  false  "OAuth state"
 // @Param        error  query  string  false  "Provider error"
-// @Success      302
+// @Success      302  {string}  string  "Redirect ke halaman callback frontend"
 // @Router       /api/v1/auth/google/callback [get]
 func (h *Handler) GoogleCallback(c *gin.Context) {
 	stateCookie, _ := c.Cookie(oauthStateCookie)

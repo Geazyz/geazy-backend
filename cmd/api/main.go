@@ -29,11 +29,23 @@ import (
 
 // @title                       Geazy Backend API
 // @version                     1.0
-// @description                 Asisten gizi harian & pencegahan stunting untuk anak usia 6–24 bulan (G-Growth, G-NutriLog, G-Menu).
+// @description                 REST API Geazy untuk pemantauan pertumbuhan anak, pencatatan gizi harian, dan rekomendasi MPASI anak usia 6–24 bulan (0–59 bulan untuk kurva WHO).
+// @description                 Semua angka gizi (TKPI/AKG/URT) dan Z-Score WHO LMS (TB/U, BB/TB, BB/U) dihitung deterministik; model machine learning hanya digunakan pada G-Growth untuk peringatan dini gagal tumbuh (60–180 hari) setelah minimal 2 pengukuran, dan LLM (Groq) hanya untuk parsing catatan makan serta instruksi resep.
 // @BasePath                    /
+// @tag.name                    Auth
+// @tag.description             Registrasi, verifikasi email OTP, login JWT + HttpOnly refresh cookie, Google OAuth (PKCE), dan manajemen kata sandi.
+// @tag.name                    Children
+// @tag.description             Manajemen profil anak (tanggal lahir, jenis kelamin, status ASI) sebagai acuan rentang usia MPASI, AKG, dan kurva WHO.
+// @tag.name                    G-Growth
+// @tag.description             Evaluasi antropometri WHO LMS (TB/U, BB/TB, BB/U) dan peringatan dini risiko gagal tumbuh (model ML LogisticRegression + aturan 1T/2T Posyandu).
+// @tag.name                    G-NutriLog
+// @tag.description             Parsing catatan makan bahasa alami ke pangan TKPI + gram URT, serta ringkasan kecukupan 10 zat gizi harian terhadap AKG Kemenkes.
+// @tag.name                    G-Menu
+// @tag.description             Pengelolaan bahan pantry rumah tangga dan rekomendasi 3 menu MPASI aman-usia penutup defisit gizi (termasuk priority boost energi & protein hewani saat risiko G-Growth YELLOW/RED).
 // @securityDefinitions.apikey  BearerAuth
 // @in                          header
 // @name                        Authorization
+// @description                 Masukkan JWT access token dengan format: Bearer <token>
 func main() {
 	cfg, err := config.Load()
 	if err != nil {
