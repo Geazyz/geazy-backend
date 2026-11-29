@@ -67,7 +67,7 @@ func (h *Handler) Register(c *gin.Context) {
 		httpx.WriteValidationError(c, err)
 		return
 	}
-	res, err := h.svc.Register(c.Request.Context(), req, requestMeta(c))
+	user, err := h.svc.Register(c.Request.Context(), req, requestMeta(c))
 	if err != nil {
 		switch {
 		case errors.Is(err, ErrEmailExists):
@@ -83,8 +83,10 @@ func (h *Handler) Register(c *gin.Context) {
 		}
 		return
 	}
-	h.setRefreshCookie(c, res.RefreshToken, res.RefreshExpiry)
-	httpx.Success(c, http.StatusCreated, res.AuthResponse)
+	httpx.Success(c, http.StatusCreated, gin.H{
+		"user":    user,
+		"message": "Akun berhasil dibuat. Silakan verifikasi email dengan kode OTP.",
+	})
 }
 
 // Login godoc

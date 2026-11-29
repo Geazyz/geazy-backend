@@ -686,3 +686,97 @@ func TestResendOTP_HandlerFlow(t *testing.T) {
 		t.Fatal("expected Retry-After header on 429 response")
 	}
 }
+
+func TestStagingDoesNotExposeDevOTP(t *testing.T) {
+	userID := uuid.New()
+	q := &fakeQuerier{
+		user: &sqlc.GetUserByEmailRow{
+			ID:            userID,
+			Email:         "staging-check@example.com",
+			DisplayName:   "Ibu Siti",
+			EmailVerified: false,
+		},
+	}
+	svc := NewService(q, Options{AppEnv: "staging"})
+
+	resVerif, err := svc.ResendVerification(context.Background(), ResendVerificationRequest{
+		Email: "staging-check@example.com",
+	}, ClientMeta{IP: "127.0.0.1"})
+	if err != nil {
+		t.Fatalf("ResendVerification failed: %v", err)
+	}
+	if resVerif.DevOTP != "" {
+		t.Fatalf("expected DevOTP to be empty in staging mode, got %q", resVerif.DevOTP)
+	}
+
+	resOTP, err := svc.RequestOTP(context.Background(), ForgotPasswordRequest{
+		Email: "staging-check@example.com",
+	}, ClientMeta{IP: "127.0.0.1"})
+	if err != nil {
+		t.Fatalf("RequestOTP failed: %v", err)
+	}
+	if resOTP.DevOTP != "" {
+		t.Fatalf("expected DevOTP to be empty in staging mode, got %q", resOTP.DevOTP)
+	}
+}
+
+func TestRegister_HandlerDoesNotIssueSession(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	q := &fakeQuerier{}
+	svc := NewService(q, Options{AppEnv: "staging"})
+	h := NewHandler(svc, HandlerOptions{})
+
+	router := gin.New()
+	router.POST("/api/v1/auth/register", h.Register)
+
+	w := httptest.NewRecorder()
+	body := `{"email":"newparent@example.com","password":"PasswordKuat2026!#","display_name":"Ibu Baru"}`
+	req, _ := http.NewRequest(http.MethodPost, "/api/v1/auth/register", strings.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+	router.ServeHTTP(w, req)
+
+	if w.Code != http.StatusCreated {
+		t.Fatalf("expected 201 Created, got %d: %s", w.Code, w.Body.String())
+	}
+	if strings.Contains(w.Body.String(), "access_token") {
+		t.Fatalf("register must not issue access_token before email verification: %s", w.Body.String())
+	}
+	if cookies := w.Result().Cookies(); len(cookies) > 0 {
+		t.Fatalf("register must not set refresh cookie before email verification, got %v", cookies)
+	}
+}
+
+func TestVerifyEmail_InMemoryLockout(t *testing.T) {
+	userID := uuid.New()
+	q := &fakeQuerier{
+		user: &sqlc.GetUserByEmailRow{
+			ID:            userID,
+			Email:         "memlock@example.com",
+			EmailVerified: false,
+			Role:          "parent",
+		},
+	}
+	svc := NewService(q, Options{})
+	otp, err := svc.sendVerificationEmailOTP(context.Background(), userID, "memlock@example.com", "Ibu Lock", ClientMeta{IP: "127.0.0.1"})
+	if err != nil {
+		t.Fatalf("sendVerificationEmailOTP failed: %v", err)
+	}
+
+	for i := 0; i < otpMaxAttempts; i++ {
+		_, err = svc.VerifyEmail(context.Background(), VerifyEmailRequest{
+			Email: "memlock@example.com",
+			OTP:   "00000",
+		}, ClientMeta{IP: "127.0.0.1"})
+		if !errors.Is(err, ErrInvalidOTP) {
+			t.Fatalf("attempt %d: expected ErrInvalidOTP, got %v", i+1, err)
+		}
+	}
+
+	_, err = svc.VerifyEmail(context.Background(), VerifyEmailRequest{
+		Email: "memlock@example.com",
+		OTP:   otp,
+	}, ClientMeta{IP: "127.0.0.1"})
+	if !errors.Is(err, ErrOTPLocked) {
+		t.Fatalf("expected ErrOTPLocked after max attempts, got %v", err)
+	}
+}
