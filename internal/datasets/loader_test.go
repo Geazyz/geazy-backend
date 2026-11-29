@@ -56,4 +56,37 @@ func TestLoadAndCalculations(t *testing.T) {
 	if hati == nil || hati.FoodID != "FR0007" {
 		t.Fatalf("expected hati ayam to match FR0007 (Ayam, hati, segar), got %+v", hati)
 	}
+
+	if !store.GrowthModel.IsLoaded() {
+		t.Fatalf("expected growth early warning model to be loaded")
+	}
+
+	growthCases := []struct {
+		name              string
+		zTBU, zBBTB, zBBU float64
+		wantLevel         string
+		wantScore         *float64
+	}{
+		{"normal", -0.40, 0.20, 0.10, "GREEN", ptrFloat64(0.0196)},
+		{"approaching_stunting", -1.70, -0.80, -1.57, "YELLOW", ptrFloat64(0.3938)},
+		{"high_risk", -1.90, -1.30, -2.20, "RED", ptrFloat64(0.5834)},
+		{"already_stunted", -2.30, -0.50, -1.80, "RED", nil},
+	}
+	for _, tc := range growthCases {
+		res := store.GrowthModel.Evaluate(tc.zTBU, tc.zBBTB, tc.zBBU)
+		if res.RiskLevel != tc.wantLevel {
+			t.Fatalf("growth case %s: expected level %s, got %s", tc.name, tc.wantLevel, res.RiskLevel)
+		}
+		if tc.wantScore == nil {
+			if res.ModelScore != nil {
+				t.Fatalf("growth case %s: expected nil model_score, got %v", tc.name, *res.ModelScore)
+			}
+		} else if res.ModelScore == nil || math.Abs(*res.ModelScore-*tc.wantScore) > 1e-4 {
+			t.Fatalf("growth case %s: expected model_score %.4f, got %v", tc.name, *tc.wantScore, res.ModelScore)
+		}
+	}
+}
+
+func ptrFloat64(v float64) *float64 {
+	return &v
 }
