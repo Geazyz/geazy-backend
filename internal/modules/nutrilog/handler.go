@@ -38,10 +38,10 @@ func (h *Handler) Parse(c *gin.Context) {
 	res, err := h.svc.ParseFoodText(c.Request.Context(), req.Text)
 	if err != nil {
 		if errors.Is(err, ErrInvalidItem) {
-			httpx.WriteError(c, http.StatusBadRequest, "INVALID_TEXT", "Food text is empty or too long")
+			httpx.WriteError(c, http.StatusBadRequest, "INVALID_TEXT", "Deskripsi makanan tidak boleh kosong atau terlalu panjang")
 			return
 		}
-		httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Failed to parse food text")
+		httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Gagal memproses catatan makanan")
 		return
 	}
 	httpx.Success(c, http.StatusOK, res)
@@ -76,12 +76,12 @@ func (h *Handler) SearchFoods(c *gin.Context) {
 func (h *Handler) CreateLog(c *gin.Context) {
 	userID, ok := middleware.GetUserID(c)
 	if !ok {
-		httpx.WriteError(c, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized")
+		httpx.WriteError(c, http.StatusUnauthorized, "UNAUTHORIZED", "Autentikasi diperlukan")
 		return
 	}
 	childID, err := uuid.Parse(c.Param("childId"))
 	if err != nil {
-		httpx.WriteError(c, http.StatusBadRequest, "INVALID_ID", "Invalid childId")
+		httpx.WriteError(c, http.StatusBadRequest, "INVALID_ID", "ID anak tidak valid")
 		return
 	}
 	var req CreateFoodLogRequest
@@ -93,15 +93,15 @@ func (h *Handler) CreateLog(c *gin.Context) {
 	if err != nil {
 		switch {
 		case errors.Is(err, ErrChildNotFound):
-			httpx.WriteError(c, http.StatusNotFound, "NOT_FOUND", "Child not found")
+			httpx.WriteError(c, http.StatusNotFound, "NOT_FOUND", "Profil anak tidak ditemukan")
 		case errors.Is(err, ErrInvalidDate):
-			httpx.WriteError(c, http.StatusBadRequest, "INVALID_DATE", err.Error())
+			httpx.WriteError(c, http.StatusBadRequest, "INVALID_DATE", "Tanggal catatan tidak valid")
 		case errors.Is(err, ErrInvalidItem):
-			httpx.WriteError(c, http.StatusBadRequest, "INVALID_ITEM", err.Error())
+			httpx.WriteError(c, http.StatusBadRequest, "INVALID_ITEM", "Data bahan makanan atau takaran tidak valid")
 		case errors.Is(err, ErrNotMPASIEligible):
-			httpx.WriteError(c, http.StatusUnprocessableEntity, "NOT_MPASI_ELIGIBLE", err.Error())
+			httpx.WriteError(c, http.StatusUnprocessableEntity, "NOT_MPASI_ELIGIBLE", "Usia anak di luar rentang MPASI (6–59 bulan)")
 		default:
-			httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Failed to save food log")
+			httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Gagal menyimpan catatan makanan")
 		}
 		return
 	}
@@ -120,30 +120,30 @@ func (h *Handler) CreateLog(c *gin.Context) {
 func (h *Handler) DailySummary(c *gin.Context) {
 	userID, ok := middleware.GetUserID(c)
 	if !ok {
-		httpx.WriteError(c, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized")
+		httpx.WriteError(c, http.StatusUnauthorized, "UNAUTHORIZED", "Autentikasi diperlukan")
 		return
 	}
 	childID, err := uuid.Parse(c.Param("childId"))
 	if err != nil {
-		httpx.WriteError(c, http.StatusBadRequest, "INVALID_ID", "Invalid childId")
+		httpx.WriteError(c, http.StatusBadRequest, "INVALID_ID", "ID anak tidak valid")
 		return
 	}
 	dateStr := c.DefaultQuery("date", time.Now().Format("2006-01-02"))
 	res, err := h.svc.GetDailySummary(c.Request.Context(), userID, childID, dateStr)
 	if err != nil {
 		if errors.Is(err, ErrChildNotFound) {
-			httpx.WriteError(c, http.StatusNotFound, "NOT_FOUND", "Child not found")
+			httpx.WriteError(c, http.StatusNotFound, "NOT_FOUND", "Profil anak tidak ditemukan")
 			return
 		}
 		if errors.Is(err, ErrInvalidDate) {
-			httpx.WriteError(c, http.StatusBadRequest, "INVALID_DATE", err.Error())
+			httpx.WriteError(c, http.StatusBadRequest, "INVALID_DATE", "Tanggal catatan tidak valid")
 			return
 		}
 		if errors.Is(err, ErrAgeOutOfRange) {
-			httpx.WriteError(c, http.StatusUnprocessableEntity, "AGE_OUT_OF_RANGE", err.Error())
+			httpx.WriteError(c, http.StatusUnprocessableEntity, "AGE_OUT_OF_RANGE", "Usia anak di luar rentang referensi AKG")
 			return
 		}
-		httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Failed to compute daily summary")
+		httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Gagal menghitung ringkasan nutrisi")
 		return
 	}
 	httpx.Success(c, http.StatusOK, res)
@@ -161,22 +161,22 @@ func (h *Handler) DailySummary(c *gin.Context) {
 func (h *Handler) History(c *gin.Context) {
 	userID, ok := middleware.GetUserID(c)
 	if !ok {
-		httpx.WriteError(c, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized")
+		httpx.WriteError(c, http.StatusUnauthorized, "UNAUTHORIZED", "Autentikasi diperlukan")
 		return
 	}
 	childID, err := uuid.Parse(c.Param("childId"))
 	if err != nil {
-		httpx.WriteError(c, http.StatusBadRequest, "INVALID_ID", "Invalid childId")
+		httpx.WriteError(c, http.StatusBadRequest, "INVALID_ID", "ID anak tidak valid")
 		return
 	}
 	limit, _ := strconv.Atoi(c.DefaultQuery("limit", "30"))
 	res, err := h.svc.ListHistory(c.Request.Context(), userID, childID, int32(limit))
 	if err != nil {
 		if errors.Is(err, ErrChildNotFound) {
-			httpx.WriteError(c, http.StatusNotFound, "NOT_FOUND", "Child not found")
+			httpx.WriteError(c, http.StatusNotFound, "NOT_FOUND", "Profil anak tidak ditemukan")
 			return
 		}
-		httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Failed to list history")
+		httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Gagal memuat riwayat makanan")
 		return
 	}
 	httpx.Success(c, http.StatusOK, res)
@@ -195,12 +195,12 @@ func (h *Handler) History(c *gin.Context) {
 func (h *Handler) UpdateLog(c *gin.Context) {
 	userID, ok := middleware.GetUserID(c)
 	if !ok {
-		httpx.WriteError(c, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized")
+		httpx.WriteError(c, http.StatusUnauthorized, "UNAUTHORIZED", "Autentikasi diperlukan")
 		return
 	}
 	logID, err := uuid.Parse(c.Param("logId"))
 	if err != nil {
-		httpx.WriteError(c, http.StatusBadRequest, "INVALID_ID", "Invalid logId")
+		httpx.WriteError(c, http.StatusBadRequest, "INVALID_ID", "ID catatan tidak valid")
 		return
 	}
 	var req UpdateFoodLogRequest
@@ -211,14 +211,14 @@ func (h *Handler) UpdateLog(c *gin.Context) {
 	res, err := h.svc.UpdateLog(c.Request.Context(), userID, logID, req)
 	if err != nil {
 		if errors.Is(err, ErrLogNotFound) {
-			httpx.WriteError(c, http.StatusNotFound, "NOT_FOUND", "Food log not found")
+			httpx.WriteError(c, http.StatusNotFound, "NOT_FOUND", "Catatan makanan tidak ditemukan")
 			return
 		}
 		if errors.Is(err, ErrInvalidItem) {
-			httpx.WriteError(c, http.StatusBadRequest, "INVALID_ITEM", err.Error())
+			httpx.WriteError(c, http.StatusBadRequest, "INVALID_ITEM", "Data bahan makanan atau takaran tidak valid")
 			return
 		}
-		httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Failed to update food log")
+		httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Gagal memperbarui catatan makanan")
 		return
 	}
 	httpx.Success(c, http.StatusOK, res)
@@ -235,20 +235,20 @@ func (h *Handler) UpdateLog(c *gin.Context) {
 func (h *Handler) DeleteLog(c *gin.Context) {
 	userID, ok := middleware.GetUserID(c)
 	if !ok {
-		httpx.WriteError(c, http.StatusUnauthorized, "UNAUTHORIZED", "Unauthorized")
+		httpx.WriteError(c, http.StatusUnauthorized, "UNAUTHORIZED", "Autentikasi diperlukan")
 		return
 	}
 	logID, err := uuid.Parse(c.Param("logId"))
 	if err != nil {
-		httpx.WriteError(c, http.StatusBadRequest, "INVALID_ID", "Invalid logId")
+		httpx.WriteError(c, http.StatusBadRequest, "INVALID_ID", "ID catatan tidak valid")
 		return
 	}
 	if err := h.svc.DeleteLog(c.Request.Context(), userID, logID); err != nil {
 		if errors.Is(err, ErrLogNotFound) {
-			httpx.WriteError(c, http.StatusNotFound, "NOT_FOUND", "Food log not found")
+			httpx.WriteError(c, http.StatusNotFound, "NOT_FOUND", "Catatan makanan tidak ditemukan")
 			return
 		}
-		httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Failed to delete food log")
+		httpx.WriteError(c, http.StatusInternalServerError, "INTERNAL_ERROR", "Gagal menghapus catatan makanan")
 		return
 	}
 	httpx.Success(c, http.StatusOK, gin.H{"deleted": true})

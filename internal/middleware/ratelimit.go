@@ -29,7 +29,7 @@ func RateLimit(limiter *ratelimit.Limiter, prefix string, limit int, window time
 				seconds = int(window.Seconds())
 			}
 			c.Header("Retry-After", strconv.Itoa(seconds))
-			httpx.WriteError(c, http.StatusTooManyRequests, "RATE_LIMITED", "Too many requests, please try again later")
+			httpx.WriteError(c, http.StatusTooManyRequests, "RATE_LIMITED", "Terlalu banyak permintaan, silakan coba lagi nanti")
 			return
 		}
 		c.Next()
