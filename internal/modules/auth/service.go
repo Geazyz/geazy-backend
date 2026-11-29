@@ -77,8 +77,9 @@ type Service struct {
 	google        *google.Client
 	dummyHash     string
 	redis         *redis.Client
-	memVerifyOTP  sync.Map
-	memCooldown   sync.Map
+	memVerifyOTP      sync.Map
+	memVerifyAttempts sync.Map
+	memCooldown       sync.Map
 }
 
 func NewService(q sqlc.Querier, opts Options) *Service {
@@ -118,7 +119,7 @@ func NewService(q sqlc.Querier, opts Options) *Service {
 	}
 }
 
-func (s *Service) Register(ctx context.Context, req RegisterRequest, meta ClientMeta) (*Session, error) {
+func (s *Service) Register(ctx context.Context, req RegisterRequest, meta ClientMeta) (*UserDTO, error) {
 	email := normalizeEmail(req.Email)
 	displayName := strings.TrimSpace(req.DisplayName)
 	if displayName == "" || utf8.RuneCountInString(displayName) > 80 {
@@ -152,13 +153,13 @@ func (s *Service) Register(ctx context.Context, req RegisterRequest, meta Client
 		return nil, fmt.Errorf("create user: %w", err)
 	}
 
-	// Dispatch email verification OTP and initiate cooldown
+	// Dispatch email verification OTP and initiate cooldown without issuing a session
+	// until the user proves ownership of the email address.
 	_, _ = s.sendVerificationEmailOTP(ctx, user.ID, user.Email, user.DisplayName, meta)
 	_ = s.checkAndSetCooldown(ctx, "verify_email", authutil.HashToken(email), 60*time.Second)
 
-	snapshot := snapshotFromCreateUser(user)
-	_ = s.q.UpdateUserLastLogin(ctx, snapshot.ID)
-	return s.issueSession(ctx, snapshot, meta, uuid.Nil, uuid.Nil)
+	dto := snapshotFromCreateUser(user).dto()
+	return &dto, nil
 }
 
 func (s *Service) Login(ctx context.Context, req LoginRequest, meta ClientMeta) (*Session, error) {
@@ -246,6 +247,10 @@ func (s *Service) Refresh(ctx context.Context, rawToken string, meta ClientMeta)
 	user, err := s.q.GetUserByID(ctx, revoked.UserID)
 	if err != nil {
 		return nil, fmt.Errorf("get refresh token user: %w", err)
+	}
+	if !user.EmailVerified {
+		_ = s.q.RevokeRefreshTokenFamily(ctx, row.FamilyID)
+		return nil, ErrInvalidRefresh
 	}
 
 	return s.issueSession(ctx, snapshotFromGetUserByID(user), meta, row.FamilyID, row.ID)
@@ -794,6 +799,7 @@ func (s *Service) sendVerificationEmailOTP(ctx context.Context, userID uuid.UUID
 		_ = s.redis.Set(ctx, attemptsKey, 0, 10*time.Minute).Err()
 	} else {
 		s.memVerifyOTP.Store(emailHash, otpHash)
+		s.memVerifyAttempts.Store(emailHash, 0)
 	}
 
 	body := fmt.Sprintf(
@@ -810,7 +816,7 @@ func (s *Service) sendVerificationEmailOTP(ctx context.Context, userID uuid.UUID
 		}); err != nil {
 			s.logger.Error("verification_email_failed", "user_id", userID, "error", err)
 		}
-	} else if s.appEnv != "production" {
+	} else if s.appEnv == "development" {
 		s.logger.Warn("verification_otp_dev_plaintext", "email", email, "otp", otp)
 	}
 
@@ -860,15 +866,24 @@ func (s *Service) VerifyEmail(ctx context.Context, req VerifyEmailRequest, meta 
 
 		_ = s.redis.Del(ctx, otpKey, attemptsKey)
 	} else {
+		attemptsRaw, _ := s.memVerifyAttempts.Load(emailHash)
+		attempts, _ := attemptsRaw.(int)
+		if attempts >= otpMaxAttempts {
+			s.memVerifyOTP.Delete(emailHash)
+			s.memVerifyAttempts.Delete(emailHash)
+			return nil, ErrOTPLocked
+		}
 		val, ok := s.memVerifyOTP.Load(emailHash)
 		if !ok {
 			return nil, ErrInvalidOTP
 		}
 		expectedHash = val.(string)
 		if subtle.ConstantTimeCompare([]byte(hashOTP(req.OTP)), []byte(expectedHash)) != 1 {
+			s.memVerifyAttempts.Store(emailHash, attempts+1)
 			return nil, ErrInvalidOTP
 		}
 		s.memVerifyOTP.Delete(emailHash)
+		s.memVerifyAttempts.Delete(emailHash)
 	}
 
 	if err := s.q.MarkUserEmailVerified(ctx, user.ID); err != nil {
@@ -915,7 +930,7 @@ func (s *Service) ResendVerification(ctx context.Context, req ResendVerification
 	if err != nil {
 		return nil, err
 	}
-	if s.appEnv != "production" {
+	if s.appEnv == "development" && (s.mailer == nil || !s.mailer.Enabled()) {
 		result.DevOTP = otp
 	}
 	return result, nil
@@ -983,7 +998,7 @@ func (s *Service) RequestOTP(ctx context.Context, req ForgotPasswordRequest, met
 		}); err != nil {
 			s.logger.Error("otp_email_failed", "user_id", user.ID, "error", err)
 		}
-	} else if s.appEnv != "production" {
+	} else if s.appEnv == "development" {
 		result.DevOTP = otp
 		s.logger.Warn("otp_dev_plaintext", "user_id", user.ID, "otp", otp)
 	} else {
@@ -1019,15 +1034,17 @@ func (s *Service) VerifyOTP(ctx context.Context, req VerifyOTPRequest) (string, 
 		return "", fmt.Errorf("get otp: %w", err)
 	}
 
-	// Check attempt cap before comparing (locked out).
-	if otpRow.Attempts >= otpMaxAttempts {
+	// Atomically increment attempts before comparing OTP to prevent concurrent brute-force races.
+	inc, err := s.q.IncrementOTPAttempts(ctx, otpRow.ID)
+	if err != nil {
+		return "", fmt.Errorf("increment otp attempts: %w", err)
+	}
+	if inc.Attempts > otpMaxAttempts {
+		_ = s.q.InvalidateUserOTPs(ctx, user.ID)
 		return "", ErrOTPLocked
 	}
 
-	if hashOTP(req.OTP) != otpRow.OtpHash {
-		if _, err := s.q.IncrementOTPAttempts(ctx, otpRow.ID); err != nil {
-			s.logger.Error("otp_increment_failed", "id", otpRow.ID, "error", err)
-		}
+	if subtle.ConstantTimeCompare([]byte(hashOTP(req.OTP)), []byte(otpRow.OtpHash)) != 1 {
 		return "", ErrInvalidOTP
 	}
 
@@ -1039,6 +1056,7 @@ func (s *Service) VerifyOTP(ctx context.Context, req VerifyOTPRequest) (string, 
 	claims := jwt.RegisteredClaims{
 		Subject:   user.ID.String(),
 		Issuer:    s.issuer,
+		Audience:  jwt.ClaimStrings{s.audience},
 		IssuedAt:  jwt.NewNumericDate(now),
 		ExpiresAt: jwt.NewNumericDate(now.Add(5 * time.Minute)),
 		ID:        "otp-reset",
@@ -1055,12 +1073,19 @@ func (s *Service) VerifyOTP(ctx context.Context, req VerifyOTPRequest) (string, 
 // verified their OTP (the resetJWT from VerifyOTP is required).
 func (s *Service) ResetPasswordWithOTP(ctx context.Context, req ResetPasswordWithOTPRequest) error {
 	// Validate the short-lived reset JWT.
+	options := []jwt.ParserOption{
+		jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Alg()}),
+		jwt.WithExpirationRequired(),
+	}
+	if s.issuer != "" {
+		options = append(options, jwt.WithIssuer(s.issuer))
+	}
+	if s.audience != "" {
+		options = append(options, jwt.WithAudience(s.audience))
+	}
 	token, err := jwt.ParseWithClaims(req.ResetToken, &jwt.RegisteredClaims{}, func(t *jwt.Token) (any, error) {
-		if _, ok := t.Method.(*jwt.SigningMethodHMAC); !ok {
-			return nil, fmt.Errorf("unexpected signing method: %v", t.Header["alg"])
-		}
 		return []byte(s.jwtSecret), nil
-	})
+	}, options...)
 	if err != nil || !token.Valid {
 		return ErrInvalidOTP
 	}

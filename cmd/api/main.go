@@ -110,7 +110,7 @@ func main() {
 	nutriSvc := nutrilog.NewService(queries, store, groqClient)
 	menuSvc := menu.NewService(queries, store, groqClient, nutriSvc)
 
-	engine := server.NewEngine(cfg.AppEnv, cfg.CORSOrigins, cfg.TrustedProxies, cfg.AppEnv == "production", log)
+	engine := server.NewEngine(cfg.AppEnv, cfg.CORSOrigins, cfg.TrustedProxies, cfg.AppEnv == "production" || cfg.CookieSecure, log)
 	server.RegisterRoutes(engine, server.RoutesConfig{
 		JWTSecret:     cfg.JWTSecret,
 		JWTIssuer:     cfg.JWTIssuer,

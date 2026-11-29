@@ -16,10 +16,16 @@ func CORS(allowedOrigins []string) gin.HandlerFunc {
 
 	return func(c *gin.Context) {
 		origin := c.GetHeader("Origin")
-		if origin != "" && (hasWildcard || func() bool { _, ok := allowed[origin]; return ok }()) {
-			c.Header("Access-Control-Allow-Origin", origin)
+		_, explicitAllowed := allowed[origin]
+		if origin != "" && (explicitAllowed || hasWildcard) {
+			if explicitAllowed {
+				c.Header("Access-Control-Allow-Origin", origin)
+				c.Header("Access-Control-Allow-Credentials", "true")
+			} else {
+				// Never pair wildcard CORS with Access-Control-Allow-Credentials: true.
+				c.Header("Access-Control-Allow-Origin", "*")
+			}
 			c.Header("Vary", "Origin")
-			c.Header("Access-Control-Allow-Credentials", "true")
 			c.Header("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
 			c.Header("Access-Control-Allow-Headers", "Authorization, Content-Type, X-Request-ID")
 		}
