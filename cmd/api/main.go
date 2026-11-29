@@ -52,6 +52,7 @@ func main() {
 		"tkpi_foods", len(store.TKPI),
 		"recipes", len(store.Recipes),
 		"household_ingredients", len(store.HouseholdIngredients),
+		"growth_model_version", store.GrowthModel.Version,
 	)
 
 	pool, err := database.NewPostgresPool(ctx, cfg.DatabaseURL)

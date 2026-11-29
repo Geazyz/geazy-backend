@@ -1,0 +1,37 @@
+{
+  "version": "1.0.0",
+  "algorithm": "StandardScaler + LogisticRegression(L2)",
+  "regularization_C": 0.5,
+  "features": [
+    "haz",
+    "waz"
+  ],
+  "intercept": -2.999244,
+  "coefficients": [
+    -1.423542,
+    -0.618322
+  ],
+  "centers": [
+    -0.76643,
+    -0.259126
+  ],
+  "scales": [
+    0.759277,
+    0.991164
+  ],
+  "horizon_days": [
+    60,
+    180
+  ],
+  "risk_rules": {
+    "score_yellow": 0.15,
+    "score_red": 0.45,
+    "z_drop_yellow": -0.5
+  },
+  "trained_on": {
+    "dataset_doi": "10.1371/journal.pone.0175952.s001",
+    "pairs": 365,
+    "children": 180,
+    "positives": 41
+  }
+}

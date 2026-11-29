@@ -163,6 +163,8 @@ func (s *Store) validate() error {
 		checkRecipeNutrients(recipe.RecipeID, recipe.BaseNutrients, computed, add)
 	}
 
+	validateGrowthModel(s.GrowthModel, add)
+
 	if len(problems) > 0 {
 		if len(problems) > 12 {
 			problems = append(problems[:12], fmt.Sprintf("…and %d more problem(s)", len(problems)-12))
@@ -287,4 +289,32 @@ func isFinitePositive(value float64) bool {
 
 func isFiniteNonNegative(value float64) bool {
 	return isFinite(value) && value >= 0
+}
+
+func validateGrowthModel(m GrowthModel, add func(string, ...any)) {
+	if len(m.Features) != 2 || m.Features[0] != "haz" || m.Features[1] != "waz" {
+		add("growth_early_warning_model features must be [haz, waz], got %v", m.Features)
+	}
+	if len(m.Coefficients) != 2 || len(m.Centers) != 2 || len(m.Scales) != 2 {
+		add("growth_early_warning_model coefficients/centers/scales must all have length 2")
+		return
+	}
+	if !isFinite(m.Intercept) {
+		add("growth_early_warning_model intercept is invalid: %v", m.Intercept)
+	}
+	for i := 0; i < 2; i++ {
+		if !isFinite(m.Coefficients[i]) {
+			add("growth_early_warning_model coefficient[%d] is invalid: %v", i, m.Coefficients[i])
+		}
+		if !isFinite(m.Centers[i]) {
+			add("growth_early_warning_model center[%d] is invalid: %v", i, m.Centers[i])
+		}
+		if !isFinitePositive(m.Scales[i]) {
+			add("growth_early_warning_model scale[%d] must be positive: %v", i, m.Scales[i])
+		}
+	}
+	if !isFinite(m.RiskRules.ScoreYellow) || !isFinite(m.RiskRules.ScoreRed) ||
+		m.RiskRules.ScoreYellow <= 0 || m.RiskRules.ScoreYellow >= m.RiskRules.ScoreRed || m.RiskRules.ScoreRed >= 1 {
+		add("growth_early_warning_model risk_rules thresholds are invalid: yellow=%v red=%v", m.RiskRules.ScoreYellow, m.RiskRules.ScoreRed)
+	}
 }
